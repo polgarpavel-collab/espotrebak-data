@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """eSpotřebák – denní generátor indexu tonerů a inkoustů pro vyhledávač (/najdi-nahradni-dil).
 
-Vstupy:  feed e-shopu (heureka_cz.xml), předchozí index (toner-index.json), vyrazeno.txt (ITEM_ID, které se nesmí vrátit).
+Vstupy:  feed e-shopu (heureka_cz.xml), předchozí index (toner-index.json), vyrazeno.txt (ITEM_ID, které se nesmí vrátit),
+         doplnek-tiskarny.json (tiskárny dalších značek → ITEM_ID náplní; bez kódů dodavatele; doplněno 29. 11. 2026).
 Výstupy: toner-index.json (veřejný, čte ho vyhledávač), report.json + report.md (co se změnilo, co nešlo spárovat).
 
 Co dělá:
@@ -14,7 +15,9 @@ Co dělá:
     duplicity lišící se jen mezerou/pomlčkou/tečkou nebo předponou I-SENSYS.
  5. Do veřejného souboru nezapisuje kódy dodavatele (pole k) ani nic interního.
 
-Nové TISKÁRNY se tu nevytvářejí – ty pocházejí z eLocatoru dodavatele (sběr pod přihlášením, viz esp-toner-generator-postup.md).
+Nové TISKÁRNY se tu nevytvářejí z feedu – pocházejí ze sběru kompatibility pod přihlášením (esp-toner-generator-postup.md).
+Doplněk (doplnek-tiskarny.json) se aplikuje při každém běhu: chybějící tiskárny se přidají, k existujícím se připojí
+náplně; produkty, které ve feedu nejsou (nebo nejsou v kategoriích tonerů/inkoustů), se přeskočí.
 
 Použití: esp_toner_index.py <feed.xml nebo URL> <predchozi-index.json> <vystupni-slozka> [vyrazeno.txt]
 """
@@ -23,7 +26,8 @@ import xml.etree.ElementTree as ET
 
 CAT_RE = re.compile(r'^(Tonery a cartridge \| (Tonery – laserový tisk|Cartridge – inkoustový tisk)|Výprodej skladu \| Tonery a cartridge)')
 BRANDS = ['HP', 'Canon', 'Epson', 'Brother', 'Lexmark', 'Xerox', 'Kyocera', 'Samsung', 'OKI', 'Ricoh', 'Sharp',
-          'Konica Minolta', 'Minolta', 'Dell', 'Panasonic']
+          'Konica Minolta', 'Minolta', 'Dell', 'Panasonic', 'Develop', 'Toshiba', 'Olivetti', 'Utax']
+DOPLNEK = 'doplnek-tiskarny.json'   # tiskárny dalších značek (Samsung, Kyocera, Konica Minolta, Sharp, OKI, Ricoh…)
 # barvy jako v indexu (pole col)
 COLW = [('photo black', 'pbk'), ('matt black', 'mbk'), ('matte black', 'mbk'), ('light light black', 'lbk'),
         ('light black', 'lbk'), ('light cyan', 'lc'), ('light magenta', 'lm'), ('photo cyan', 'lc'),
@@ -199,7 +203,7 @@ def main():
     if excl_path and os.path.exists(excl_path):
         excluded = {l.split('#')[0].strip() for l in open(excl_path, encoding='utf-8')} - {''}
 
-    feed = {}
+    feed, feed_id = {}, {}
     for it in feed_items(read_bytes(feed_src)):
         cat = it.get('CATEGORYTEXT', '')
         if not CAT_RE.match(cat) or it.get('ITEM_ID') in excluded:
@@ -207,11 +211,12 @@ def main():
         sl = slug(it.get('URL', ''))
         if sl:
             feed[sl] = it
+            feed_id[it.get('ITEM_ID', '')] = sl
     if len(feed) < 1000:   # pojistka: rozbitý/prázdný feed nesmí smazat vyhledávač
         raise SystemExit(f'Feed má jen {len(feed)} tonerů/inkoustů – index se NEPŘEPISUJE.')
 
     rep = {'datum': today, 'odebrano': [], 'pridano': [], 'nesparovano': [], 'tiskarny_preznaceny': [],
-           'tiskarny_slouceno': 0}
+           'tiskarny_slouceno': 0, 'doplnek': {'tiskaren_novych': 0, 'tiskaren_rozsirenych': 0, 'produktu_novych': 0}}
 
     def product(it, old=None):
         name = re.sub(r'\s+', ' ', it.get('PRODUCTNAME', '')).strip()
@@ -237,6 +242,48 @@ def main():
         remap[i] = len(T)
         T.append(product(it, t))
     S = [[remap[t] for t in s if t in remap] for s in S0]
+    P0 = [list(p) for p in P0]
+
+    # 2b) doplněk: tiskárny dalších značek → náplně podle ITEM_ID (jen produkty, které jsou ve feedu)
+    dpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), DOPLNEK)
+    if os.path.exists(dpath):
+        dop = json.loads(open(dpath, encoding='utf-8').read())
+        t_by_u = {t['u']: i for i, t in enumerate(T)}
+        pkey = lambda b, m: b + '|' + re.sub(r'[\s\-_./]', '', m.upper())
+        p_by_key = {pkey(b, m): k for k, (b, m, _s) in enumerate(P0)}
+        s_by_members = {}
+        for b, m, ids in dop.get('P', []):
+            members = set()
+            for iid in ids:
+                sl = feed_id.get(str(iid))
+                if not sl:
+                    continue
+                if sl not in t_by_u:
+                    t_by_u[sl] = len(T)
+                    T.append(product(feed[sl]))
+                    rep['doplnek']['produktu_novych'] += 1
+                members.add(t_by_u[sl])
+            if not members:
+                continue
+            k = p_by_key.get(pkey(b, m))
+            if k is not None:                        # tiskárna už v indexu je → připojit náplně (nová sada)
+                old = set(S[P0[k][2]])
+                if members <= old:
+                    continue
+                members |= old
+                rep['doplnek']['tiskaren_rozsirenych'] += 1
+            key = tuple(sorted(members))
+            si = s_by_members.get(key)
+            if si is None:
+                si = len(S)
+                S.append(list(key))
+                s_by_members[key] = si
+            if k is not None:
+                P0[k][2] = si
+            else:
+                p_by_key[pkey(b, m)] = len(P0)
+                P0.append([b, m, si])
+                rep['doplnek']['tiskaren_novych'] += 1
 
     # 3) nové produkty → tiskárny podle kódu originálu
     tok_of = [code_tokens(t['n']) for t in T]
@@ -311,7 +358,8 @@ def main():
                'odebrano': len(rep['odebrano']), 'pridano': len(rep['pridano']),
                'nesparovano': len(rep['nesparovano']), 'nesparovano_nove': len(rep['nesparovano_nove']),
                'tiskarny_preznaceny': len(rep['tiskarny_preznaceny']),
-               'tiskarny_slouceno': rep['tiskarny_slouceno'], 'velikost_kb': round(len(raw.encode()) / 1024)}
+               'tiskarny_slouceno': rep['tiskarny_slouceno'], 'velikost_kb': round(len(raw.encode()) / 1024),
+               'doplnek': rep['doplnek']}
     rep['souhrn'] = summary
     with open(os.path.join(out_dir, 'report.json'), 'w', encoding='utf-8') as f:
         json.dump(rep, f, ensure_ascii=False, indent=1)
