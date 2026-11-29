@@ -1,4 +1,4 @@
-name: Index tonerů a inkoustů – denní přegenerování
+name: Index tonerů, inkoustů, baterií a nabíječek – denní přegenerování
 
 on:
   schedule:
@@ -28,14 +28,18 @@ jobs:
           [ -f "$PREV" ] || PREV=https://www.espotrebak.cz/fotky22220/toner-index-v7.txt
           python3 esp_toner_index.py https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml "$PREV" . vyrazeno.txt
           cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Přegenerovat index baterií a nabíječek k notebookům
+        run: |
+          python3 esp_nb_index.py https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml .
+          cat nb-report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Uložit, jen pokud se index změnil
         run: |
-          if [ -z "$(git status --porcelain -- toner-index.json nesparovano.txt)" ]; then
+          if [ -z "$(git status --porcelain -- toner-index.json nesparovano.txt nb-index.json)" ]; then
             echo "Index beze změn – nic se neukládá."
             exit 0
           fi
           git config user.name "espotrebak-index"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add toner-index.json report.json report.md nesparovano.txt
+          git add toner-index.json report.json report.md nesparovano.txt nb-index.json nb-report.md
           git commit -m "Index $(date +%F)"
           git push
