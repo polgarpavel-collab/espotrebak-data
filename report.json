@@ -1,51 +1,7 @@
 {
  "datum": "2026-11-29",
  "odebrano": [],
- "pridano": [
-  {
-   "n": "Konica Minolta originální toner TN321K, A33K15G, black, 13500str., poloviční kapacita",
-   "u": "/konica-minolta-originalni-toner-tn321k-a33k15g-black-13500str-polovicni-kapacita",
-   "podle": [
-    "Katun Access kompatibilní toner s Konica Minolta TN321K, TN322, A33K150, A33K050, black, 27000str., 544g",
-    "Konica Minolta originální toner TN321K, A33K150, black, 27000str."
-   ],
-   "sad": 1
-  },
-  {
-   "n": "Konica Minolta originální toner A33K05H, TN-322, black, 14400str., poloviční kapacita",
-   "u": "/konica-minolta-originalni-toner-a33k05h-tn-322-black-14400str-polovicni-kapacita",
-   "podle": [
-    "Katun Access kompatibilní toner s Konica Minolta TN321K, TN322, A33K150, A33K050, black, 27000str., 544g",
-    "Konica Minolta originální toner A33K050, TN-322, black, 28800str."
-   ],
-   "sad": 2
-  },
-  {
-   "n": "Konica Minolta originální toner TN514C, A9E845H, A9E845F, cyan, 13000str., poloviční kapacita",
-   "u": "/konica-minolta-originalni-toner-tn514c-a9e845h-a9e845f-cyan-13000str-polovicni-kapacita",
-   "podle": [
-    "Katun Performance kompatibilní toner s Konica Minolta TN514C, A9E8450, cyan, 26000str., 513g",
-    "Konica Minolta originální toner TN514C, A9E8450, cyan, 26000str."
-   ],
-   "sad": 1
-  },
-  {
-   "n": "Sharp originální toner MX-C30GTY, yellow, 6000str.",
-   "u": "/sharp-originalni-toner-mx-c30gty-yellow-6000str",
-   "podle": [
-    "Katun Business Color kompatibilní toner s Sharp MX-C30GTY, yellow, 6000str."
-   ],
-   "sad": 1
-  },
-  {
-   "n": "UPrint repasovaný toner s Samsung CLT-C404S, S.404SC, cyan, 1000str.",
-   "u": "/uprint-repasovany-toner-s-samsung-clt-c404s-s-404sc-cyan-1000str",
-   "podle": [
-    "UPrint kompatibilní toner s Samsung CLT-C404S, S.404SC, cyan, 1000str."
-   ],
-   "sad": 2
-  }
- ],
+ "pridano": [],
  "nesparovano": [
   {
    "n": "Canon originální toner 073 BK, 5724C001, black, 27000str.",
@@ -4486,9 +4442,9 @@
  "tiskarny_preznaceny": [],
  "tiskarny_slouceno": 0,
  "doplnek": {
-  "tiskaren_novych": 1568,
-  "tiskaren_rozsirenych": 2,
-  "produktu_novych": 843
+  "tiskaren_novych": 0,
+  "tiskaren_rozsirenych": 0,
+  "produktu_novych": 0
  },
  "nesparovano_nove": [],
  "nesparovano_dle_znacky": {
@@ -4516,16 +4472,16 @@
   "sad": 1423,
   "tiskaren": 7051,
   "odebrano": 0,
-  "pridano": 5,
+  "pridano": 0,
   "nesparovano": 587,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
   "velikost_kb": 1161,
   "doplnek": {
-   "tiskaren_novych": 1568,
-   "tiskaren_rozsirenych": 2,
-   "produktu_novych": 843
+   "tiskaren_novych": 0,
+   "tiskaren_rozsirenych": 0,
+   "produktu_novych": 0
   }
  }
 }
