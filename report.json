@@ -1,6 +1,10 @@
 {
- "datum": "2026-12-02",
- "odebrano": [],
+ "datum": "2026-12-03",
+ "odebrano": [
+  "G&G kompatibilní toner s Canon CRG728, CRG128, CRG328, NT-PC128C, black, 2100str.",
+  "Canon originální toner 708 H BK, 0917B002, black, 6000str., high capacity",
+  "G&G kompatibilní toner s Canon 054HM, NT-PC054XM, magenta, 2300str., high capacity"
+ ],
  "pridano": [],
  "nesparovano": [
   {
@@ -4467,11 +4471,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-02",
-  "produktu": 4152,
+  "datum": "2026-12-03",
+  "produktu": 4149,
   "sad": 1423,
   "tiskaren": 7051,
-  "odebrano": 0,
+  "odebrano": 3,
   "pridano": 0,
   "nesparovano": 587,
   "nesparovano_nove": 0,
