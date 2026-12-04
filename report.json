@@ -1,10 +1,6 @@
 {
- "datum": "2026-12-03",
- "odebrano": [
-  "G&G kompatibilní toner s Canon CRG728, CRG128, CRG328, NT-PC128C, black, 2100str.",
-  "Canon originální toner 708 H BK, 0917B002, black, 6000str., high capacity",
-  "G&G kompatibilní toner s Canon 054HM, NT-PC054XM, magenta, 2300str., high capacity"
- ],
+ "datum": "2026-12-04",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -4214,14 +4210,6 @@
    ]
   },
   {
-   "n": "Canon originální tisková hlava QY6-8002-000,QY6-8002-020, black, DOPRODEJ",
-   "u": "/canon-originalni-tiskova-hlava-qy6-8002-000-qy6-8002-020-black-doprodej",
-   "kody": [
-    "QY68002000",
-    "QY68002020"
-   ]
-  },
-  {
    "n": "Canon originální toner CEXV44 Y, 6947B002, yellow, 54000str.",
    "u": "/canon-originalni-toner-cexv44-y-6947b002-yellow-54000str",
    "kody": [
@@ -4455,7 +4443,7 @@
   "Epson": 140,
   "Kyocera": 90,
   "HP": 89,
-  "Canon": 79,
+  "Canon": 78,
   "Lexmark": 77,
   "Xerox": 39,
   "Brother": 26,
@@ -4471,13 +4459,13 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-03",
+  "datum": "2026-12-04",
   "produktu": 4149,
   "sad": 1423,
   "tiskaren": 7051,
-  "odebrano": 3,
+  "odebrano": 0,
   "pridano": 0,
-  "nesparovano": 587,
+  "nesparovano": 586,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
