@@ -1,6 +1,10 @@
 {
- "datum": "2026-12-04",
- "odebrano": [],
+ "datum": "2026-12-05",
+ "odebrano": [
+  "Xerox originální toner 106R01624, cyan, 6000str.",
+  "Xerox originální toner 106R01626, magenta, 6000str.",
+  "Xerox originální toner 106R02306, black, 11000str."
+ ],
  "pridano": [],
  "nesparovano": [
   {
@@ -4459,17 +4463,17 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-04",
-  "produktu": 4149,
-  "sad": 1423,
-  "tiskaren": 7051,
-  "odebrano": 0,
+  "datum": "2026-12-05",
+  "produktu": 4146,
+  "sad": 1422,
+  "tiskaren": 7042,
+  "odebrano": 3,
   "pridano": 0,
   "nesparovano": 586,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
-  "velikost_kb": 1161,
+  "velikost_kb": 1160,
   "doplnek": {
    "tiskaren_novych": 0,
    "tiskaren_rozsirenych": 0,
