@@ -15,12 +15,26 @@ concurrency:
 jobs:
   index:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 6. 12. 2026: přechodné výpadky spojení GitHub ↔ hosting (Errno 101 Network is unreachable).
+      # Než se spustí skript, ověří se dostupnost feedu: až 4 pokusy, mezi nimi 10 minut.
+      - name: Počkat na dostupnost webu (feed)
+        run: |
+          URL=https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml
+          for i in 1 2 3 4; do
+            if curl -sSf -o /dev/null -r 0-1023 --max-time 120 "$URL"; then
+              echo "Web je dostupný (pokus $i)."; exit 0
+            fi
+            echo "Web nedostupný (pokus $i), další pokus za 10 minut."
+            [ "$i" -lt 4 ] && sleep 600
+          done
+          echo "::error::Web www.espotrebak.cz není z GitHubu dostupný ani po 4 pokusech."
+          exit 1
       - name: Přegenerovat index
         run: |
           PREV=toner-index.json
