@@ -63,7 +63,11 @@
 /canon-originalni-toner-702-bk-9645a004-black-10000str-doprodej
 /canon-originalni-toner-c-exv-1007-m-6731c002-magenta-19000str
 /canon-originalni-toner-c-exv-1007-y-6732c002-yellow-19000str
+/canon-originalni-toner-c-exv-1008-c-6738c001-cyan-8500str
+/canon-originalni-toner-c-exv-1008-m-6739c001-magenta-8500str
+/canon-originalni-toner-c-exv-1008-y-6740c001-yellow-8500str
 /canon-originalni-toner-c-exv1001-bk-6137c002-black-63000str
+/canon-originalni-toner-c-exv1008bk-6737c001-6737c001aa-black-15500str
 /canon-originalni-toner-c-exv61-bk-4766c002-black-71500str
 /canon-originalni-toner-c-exv62-bk-5141c002-black-42000str
 /canon-originalni-toner-cexv-1001-c-6142c002-cyan-24000str
@@ -265,6 +269,7 @@
 /hp-originalni-ink-676m6a-hp-738-cyan-300ml
 /hp-originalni-ink-676m7a-hp-738-magenta-300ml
 /hp-originalni-ink-676m8a-hp-738-yellow-300ml
+/hp-originalni-ink-6l6s6ue-301-hp-308-black/color-blistr-160/120str-2-pack
 /hp-originalni-ink-6l6s6ue-hp-308-black/color-160/120str-2-pack
 /hp-originalni-ink-7fp20ue-hp-308-tri-colour-120str
 /hp-originalni-ink-7fp21ue-hp-308-black-160str
@@ -272,6 +277,7 @@
 /hp-originalni-ink-evomore-7fp22ue-hp-308e-black-320str
 /hp-originalni-toner-c4150a-cyan-8500str-doprodej
 /hp-originalni-toner-cf294a-hp-94a-black-1200str-1360-g
+/hp-originalni-toner-cf294x-hp-94x-black-2800str
 /hp-originalni-toner-cf300a-hp-827a-black-29500str-850g
 /hp-originalni-toner-cf310a-hp-826a-black-29000str
 /hp-originalni-toner-cf311a-hp-826a-cyan-31500str
@@ -373,7 +379,9 @@
 /kyocera-originalni-toner-1t02zlanl0-tk-5345y-yellow-9000str
 /kyocera-originalni-toner-1t02zlbnl0-tk-5345m-magenta-9000str
 /kyocera-originalni-toner-1t02zlcnl0-tk-5345c-cyan-9000str
+/kyocera-originalni-toner-1t0c2n0nl0-tk-6355-black-40000str
 /kyocera-originalni-toner-302f300430
+/kyocera-originalni-toner-kit-tk-7235-1t02zs0nl0-black-35000str
 /kyocera-originalni-toner-tk-3200-1t02x90nl0-black-40000str
 /kyocera-originalni-toner-tk-3410-1t0c0x0nl0-black-15500str
 /kyocera-originalni-toner-tk-5135k-1t02pa0nl0-black-10000str
@@ -526,6 +534,9 @@
 /sharp-originalni-toner-mx-62gtba-black-65000str
 /sharp-originalni-toner-mx-62gtma-magenta-40000str
 /sharp-originalni-toner-mx-62gtya-yellow-40000str
+/sharp-originalni-toner-mx60gtca-cyan-24000str
+/sharp-originalni-toner-mx60gtma-magenta-24000str
+/sharp-originalni-toner-mx60gtya-yellow-24000str
 /sharp-originalni-toner-mxc50tc-cyan-13000str2
 /sharp-originalni-toner-mxc50tm-magenta-13000str
 /sharp-originalni-toner-mxc50ty-yellow-13000str
@@ -565,6 +576,10 @@
 /xerox-originalni-toner-006r04765-cyan-7000str-high-capacity
 /xerox-originalni-toner-006r04766-magenta-7000str-high-capacity
 /xerox-originalni-toner-006r04767-yellow-7000str-high-capacity
+/xerox-originalni-toner-006r05067-black-1300str
+/xerox-originalni-toner-006r05068-cyan-1300str
+/xerox-originalni-toner-006r05069-magenta-1300str
+/xerox-originalni-toner-006r05070-yellow-1200str
 /xerox-originalni-toner-106r01440-cyan-9600str
 /xerox-originalni-toner-106r01441-magenta-9600str
 /xerox-originalni-toner-106r01442-yellow-9600str

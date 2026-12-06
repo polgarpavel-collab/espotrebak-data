@@ -1,11 +1,25 @@
 {
- "datum": "2026-12-05",
- "odebrano": [
-  "Xerox originální toner 106R01624, cyan, 6000str.",
-  "Xerox originální toner 106R01626, magenta, 6000str.",
-  "Xerox originální toner 106R02306, black, 11000str."
+ "datum": "2026-12-06",
+ "odebrano": [],
+ "pridano": [
+  {
+   "n": "HP originální ink F6V24AE, HP 652, color, 200str.",
+   "u": "/hp-originalni-ink-f6v24ae-hp-652-color-200str2",
+   "podle": [
+    "HP originální ink F6V25AE, HP 652, black, 360str."
+   ],
+   "sad": 1
+  },
+  {
+   "n": "Konica Minolta originální toner A9K8150, TN713K, black, 48900str., poškozený obal typ",
+   "u": "/konica-minolta-originalni-toner-a9k8150-tn713k-black-48900str-poskozeny-obal-typ",
+   "podle": [
+    "Katun Performance kompatibilní toner s Konica Minolta TN713K, A9K8150, black, 48900str., 915g",
+    "Konica Minolta originální toner A9K8150, TN713K, black, 48900str."
+   ],
+   "sad": 1
+  }
  ],
- "pridano": [],
  "nesparovano": [
   {
    "n": "Canon originální toner 073 BK, 5724C001, black, 27000str.",
@@ -4433,6 +4447,121 @@
     "4K0W3PE",
     "HP925E"
    ]
+  },
+  {
+   "n": "Sharp originální toner MX60GTCA, cyan, 24000str.",
+   "u": "/sharp-originalni-toner-mx60gtca-cyan-24000str",
+   "kody": [
+    "MX60GTCA"
+   ]
+  },
+  {
+   "n": "Sharp originální toner MX60GTMA, magenta, 24000str.",
+   "u": "/sharp-originalni-toner-mx60gtma-magenta-24000str",
+   "kody": [
+    "MX60GTMA"
+   ]
+  },
+  {
+   "n": "Sharp originální toner MX60GTYA, yellow, 24000str.",
+   "u": "/sharp-originalni-toner-mx60gtya-yellow-24000str",
+   "kody": [
+    "MX60GTYA"
+   ]
+  },
+  {
+   "n": "Kyocera originální toner 1T0C2N0NL0, TK-6355, black, 40000str.",
+   "u": "/kyocera-originalni-toner-1t0c2n0nl0-tk-6355-black-40000str",
+   "kody": [
+    "1T0C2N0NL0",
+    "TK6355"
+   ]
+  },
+  {
+   "n": "Kyocera originální Toner-kit TK-7235, 1T02ZS0NL0, black, 35000str.",
+   "u": "/kyocera-originalni-toner-kit-tk-7235-1t02zs0nl0-black-35000str",
+   "kody": [
+    "1T02ZS0NL0",
+    "TK7235"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05067, black, 1300str.",
+   "u": "/xerox-originalni-toner-006r05067-black-1300str",
+   "kody": [
+    "006R05067"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05068, cyan, 1300str.",
+   "u": "/xerox-originalni-toner-006r05068-cyan-1300str",
+   "kody": [
+    "006R05068"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05069, magenta, 1300str.",
+   "u": "/xerox-originalni-toner-006r05069-magenta-1300str",
+   "kody": [
+    "006R05069"
+   ]
+  },
+  {
+   "n": "HP originální ink 6L6S6UE#301, HP 308, black/color, blistr, 160/120str., 2-pack",
+   "u": "/hp-originalni-ink-6l6s6ue-301-hp-308-black/color-blistr-160/120str-2-pack",
+   "kody": [
+    "160",
+    "6L6S6UE#301",
+    "HP308"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05070, yellow, 1200str.",
+   "u": "/xerox-originalni-toner-006r05070-yellow-1200str",
+   "kody": [
+    "006R05070"
+   ]
+  },
+  {
+   "n": "HP originální toner CF294X, HP 94X, black, 2800str.",
+   "u": "/hp-originalni-toner-cf294x-hp-94x-black-2800str",
+   "kody": [
+    "CF294X",
+    "HP94X"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV1008BK, 6737C001, 6737C001AA, black, 15500str.",
+   "u": "/canon-originalni-toner-c-exv1008bk-6737c001-6737c001aa-black-15500str",
+   "kody": [
+    "6737C001",
+    "6737C001AA",
+    "CEXV1008BK"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV 1008 C, 6738C001, cyan, 8500str.",
+   "u": "/canon-originalni-toner-c-exv-1008-c-6738c001-cyan-8500str",
+   "kody": [
+    "1008",
+    "6738C001"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV 1008 M, 6739C001, magenta, 8500str.",
+   "u": "/canon-originalni-toner-c-exv-1008-m-6739c001-magenta-8500str",
+   "kody": [
+    "1008",
+    "6739C001"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV 1008 Y, 6740C001, yellow, 8500str.",
+   "u": "/canon-originalni-toner-c-exv-1008-y-6740c001-yellow-8500str",
+   "kody": [
+    "1008",
+    "6740C001"
+   ]
   }
  ],
  "tiskarny_preznaceny": [],
@@ -4442,17 +4571,133 @@
   "tiskaren_rozsirenych": 0,
   "produktu_novych": 0
  },
- "nesparovano_nove": [],
+ "nesparovano_nove": [
+  {
+   "n": "Sharp originální toner MX60GTCA, cyan, 24000str.",
+   "u": "/sharp-originalni-toner-mx60gtca-cyan-24000str",
+   "kody": [
+    "MX60GTCA"
+   ]
+  },
+  {
+   "n": "Sharp originální toner MX60GTMA, magenta, 24000str.",
+   "u": "/sharp-originalni-toner-mx60gtma-magenta-24000str",
+   "kody": [
+    "MX60GTMA"
+   ]
+  },
+  {
+   "n": "Sharp originální toner MX60GTYA, yellow, 24000str.",
+   "u": "/sharp-originalni-toner-mx60gtya-yellow-24000str",
+   "kody": [
+    "MX60GTYA"
+   ]
+  },
+  {
+   "n": "Kyocera originální toner 1T0C2N0NL0, TK-6355, black, 40000str.",
+   "u": "/kyocera-originalni-toner-1t0c2n0nl0-tk-6355-black-40000str",
+   "kody": [
+    "1T0C2N0NL0",
+    "TK6355"
+   ]
+  },
+  {
+   "n": "Kyocera originální Toner-kit TK-7235, 1T02ZS0NL0, black, 35000str.",
+   "u": "/kyocera-originalni-toner-kit-tk-7235-1t02zs0nl0-black-35000str",
+   "kody": [
+    "1T02ZS0NL0",
+    "TK7235"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05067, black, 1300str.",
+   "u": "/xerox-originalni-toner-006r05067-black-1300str",
+   "kody": [
+    "006R05067"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05068, cyan, 1300str.",
+   "u": "/xerox-originalni-toner-006r05068-cyan-1300str",
+   "kody": [
+    "006R05068"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05069, magenta, 1300str.",
+   "u": "/xerox-originalni-toner-006r05069-magenta-1300str",
+   "kody": [
+    "006R05069"
+   ]
+  },
+  {
+   "n": "HP originální ink 6L6S6UE#301, HP 308, black/color, blistr, 160/120str., 2-pack",
+   "u": "/hp-originalni-ink-6l6s6ue-301-hp-308-black/color-blistr-160/120str-2-pack",
+   "kody": [
+    "160",
+    "6L6S6UE#301",
+    "HP308"
+   ]
+  },
+  {
+   "n": "Xerox originální toner 006R05070, yellow, 1200str.",
+   "u": "/xerox-originalni-toner-006r05070-yellow-1200str",
+   "kody": [
+    "006R05070"
+   ]
+  },
+  {
+   "n": "HP originální toner CF294X, HP 94X, black, 2800str.",
+   "u": "/hp-originalni-toner-cf294x-hp-94x-black-2800str",
+   "kody": [
+    "CF294X",
+    "HP94X"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV1008BK, 6737C001, 6737C001AA, black, 15500str.",
+   "u": "/canon-originalni-toner-c-exv1008bk-6737c001-6737c001aa-black-15500str",
+   "kody": [
+    "6737C001",
+    "6737C001AA",
+    "CEXV1008BK"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV 1008 C, 6738C001, cyan, 8500str.",
+   "u": "/canon-originalni-toner-c-exv-1008-c-6738c001-cyan-8500str",
+   "kody": [
+    "1008",
+    "6738C001"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV 1008 M, 6739C001, magenta, 8500str.",
+   "u": "/canon-originalni-toner-c-exv-1008-m-6739c001-magenta-8500str",
+   "kody": [
+    "1008",
+    "6739C001"
+   ]
+  },
+  {
+   "n": "Canon originální toner C-EXV 1008 Y, 6740C001, yellow, 8500str.",
+   "u": "/canon-originalni-toner-c-exv-1008-y-6740c001-yellow-8500str",
+   "kody": [
+    "1008",
+    "6740C001"
+   ]
+  }
+ ],
  "nesparovano_dle_znacky": {
   "Epson": 140,
-  "Kyocera": 90,
-  "HP": 89,
-  "Canon": 78,
+  "Kyocera": 92,
+  "HP": 91,
+  "Canon": 82,
   "Lexmark": 77,
-  "Xerox": 39,
+  "Xerox": 43,
   "Brother": 26,
   "Konica Minolta": 13,
-  "Sharp": 10,
+  "Sharp": 13,
   "UPrint": 7,
   "Utax": 6,
   "G&G": 3,
@@ -4463,14 +4708,14 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-05",
-  "produktu": 4146,
+  "datum": "2026-12-06",
+  "produktu": 4148,
   "sad": 1422,
   "tiskaren": 7042,
-  "odebrano": 3,
-  "pridano": 0,
-  "nesparovano": 586,
-  "nesparovano_nove": 0,
+  "odebrano": 0,
+  "pridano": 2,
+  "nesparovano": 601,
+  "nesparovano_nove": 15,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
   "velikost_kb": 1160,
