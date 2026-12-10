@@ -1,15 +1,6 @@
 {
- "datum": "2026-12-09",
- "odebrano": [
-  "G&G kompatibilní toner s HP CE411A, NT-PH305C(CE411A), HP 305A, cyan, 2600str.",
-  "G&G kompatibilní toner s HP CE412A, NT-PH305Y(CE412A), HP 305A, yellow, 2600str.",
-  "G&G kompatibilní toner s HP CE413A, NT-PH305M(CE413A), HP 305A, magenta, 2600str.",
-  "HP originální ink CH561EE, HP 301, black, blistr, 170str.",
-  "HP originální ink 3YM61AE#301, HP 305, black, blistr, 120str.",
-  "HP originální ink C2P22AE, HP 935, yellow, 400str.",
-  "Brother originální ink LC-1220BK, black, 300str.",
-  "Katun Access kompatibilní toner s Konica Minolta TN321C, A33K450, cyan, 25000str., 514g"
- ],
+ "datum": "2026-12-10",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -4583,11 +4574,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-09",
+  "datum": "2026-12-10",
   "produktu": 4140,
   "sad": 1422,
   "tiskaren": 7042,
-  "odebrano": 8,
+  "odebrano": 0,
   "pridano": 0,
   "nesparovano": 601,
   "nesparovano_nove": 0,
