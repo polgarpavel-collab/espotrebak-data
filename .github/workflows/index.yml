@@ -3,6 +3,7 @@ name: Index tonerů, inkoustů, baterií a nabíječek – denní přegenerován
 on:
   schedule:
     - cron: '41 1 * * *'   # 2:41 v zimě / 3:41 v létě – po nočním importu zboží (~1:15 a ~1:40)
+    - cron: '41 9 * * *'   # 10. 12. 2026: záložní běh; když už je dnešní index hotový, hned skončí
   workflow_dispatch:
 
 permissions:
@@ -15,27 +16,48 @@ concurrency:
 jobs:
   index:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 170
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      # 10. 12. 2026: záložní běh (druhý cron) nic nedělá, pokud index s dnešním datem už existuje.
+      - name: Je dnešní index už hotový?
+        id: dnes
+        run: |
+          D=$(python3 -c "import json;print(json.load(open('toner-index.json')).get('d',''))" 2>/dev/null || true)
+          echo "Datum indexu v repozitáři: ${D:-neznámé}, dnes $(date +%F)."
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$D" = "$(date +%F)" ]; then
+            echo "hotovo=1" >> "$GITHUB_OUTPUT"
+            echo "Dnešní index už existuje – záložní běh končí."
+          fi
       # 6. 12. 2026: přechodné výpadky spojení GitHub ↔ hosting (Errno 101 Network is unreachable).
-      # Než se spustí skript, ověří se dostupnost feedu: až 4 pokusy, mezi nimi 10 minut.
+      # 10. 12. 2026: výpadky trvaly déle než 40 minut (8. a 10. 12.) – čeká se až 6 pokusů po 20 minutách.
+      # Když web nepřijde ani pak a index není starší než včerejší, běh skončí úspěchem jen s varováním
+      # (žádný e-mail „Run failed“); stáří indexu hlídá denní kontrola (limit 36 h).
       - name: Počkat na dostupnost webu (feed)
+        id: web
+        if: steps.dnes.outputs.hotovo != '1'
         run: |
           URL=https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml
-          for i in 1 2 3 4; do
+          for i in 1 2 3 4 5 6; do
             if curl -sSf -o /dev/null -r 0-1023 --max-time 120 "$URL"; then
-              echo "Web je dostupný (pokus $i)."; exit 0
+              echo "Web je dostupný (pokus $i)."; echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0
             fi
-            echo "Web nedostupný (pokus $i), další pokus za 10 minut."
-            [ "$i" -lt 4 ] && sleep 600
+            echo "Web nedostupný (pokus $i)."
+            [ "$i" -lt 6 ] && { echo "Další pokus za 20 minut."; sleep 1200; }
           done
-          echo "::error::Web www.espotrebak.cz není z GitHubu dostupný ani po 4 pokusech."
+          D=$(python3 -c "import json;print(json.load(open('toner-index.json')).get('d',''))" 2>/dev/null || true)
+          VCERA=$(date -d yesterday +%F)
+          if [ -n "$D" ] && [ ! "$D" \< "$VCERA" ]; then
+            echo "::warning::Web www.espotrebak.cz není z GitHubu dostupný. Index z $D zůstává, další pokus při příštím běhu."
+            exit 0
+          fi
+          echo "::error::Web www.espotrebak.cz není z GitHubu dostupný ani po 6 pokusech a index je starý (${D:-neznámé datum})."
           exit 1
       - name: Přegenerovat index
+        if: steps.web.outputs.ok == '1'
         run: |
           PREV=toner-index.json
           # první běh: výchozí data ze Správce souborů e-shopu
@@ -43,10 +65,12 @@ jobs:
           python3 esp_toner_index.py https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml "$PREV" . vyrazeno.txt
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Přegenerovat index baterií a nabíječek k notebookům
+        if: steps.web.outputs.ok == '1'
         run: |
           python3 esp_nb_index.py https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml .
           cat nb-report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Uložit, jen pokud se index změnil
+        if: steps.web.outputs.ok == '1'
         run: |
           if [ -z "$(git status --porcelain -- toner-index.json nesparovano.txt nb-index.json)" ]; then
             echo "Index beze změn – nic se neukládá."
