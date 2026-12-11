@@ -1,6 +1,14 @@
 {
- "datum": "2026-12-10",
- "odebrano": [],
+ "datum": "2026-12-11",
+ "odebrano": [
+  "Canon originální toner 064 H C, 4936C001, cyan, 10500str., high capacity",
+  "HP originální ink 3YM62AE#301, HP 305XL, black, blistr, 240str., High yield",
+  "HP originální ink L0S58AE, HP 953, black, 1000str., 23,5ml",
+  "HP originální ink M0J94AE, HP 991X, magenta, 16000str.",
+  "HP originální ink M0J90AE, HP 991X, cyan, 16000str., 193ml",
+  "Sharp originální toner MX61GTCA, cyan, 24000str.",
+  "Konica Minolta originální toner A9K8150, TN713K, black, 48900str., poškozený obal typ"
+ ],
  "pridano": [],
  "nesparovano": [
   {
@@ -3465,14 +3473,6 @@
    ]
   },
   {
-   "n": "Canon originální toner 064HC, 4936C002, cyan, high capacity",
-   "u": "/canon-originalni-toner-064hc-4936c002-cyan-high-capacity",
-   "kody": [
-    "064HC",
-    "4936C002"
-   ]
-  },
-  {
    "n": "Canon originální toner 064HY, 4932C002, yellow, high capacity",
    "u": "/canon-originalni-toner-064hy-4932c002-yellow-high-capacity",
    "kody": [
@@ -4431,13 +4431,6 @@
    ]
   },
   {
-   "n": "Sharp originální toner MX60GTCA, cyan, 24000str.",
-   "u": "/sharp-originalni-toner-mx60gtca-cyan-24000str",
-   "kody": [
-    "MX60GTCA"
-   ]
-  },
-  {
    "n": "Sharp originální toner MX60GTMA, magenta, 24000str.",
    "u": "/sharp-originalni-toner-mx60gtma-magenta-24000str",
    "kody": [
@@ -4558,12 +4551,12 @@
   "Epson": 140,
   "Kyocera": 92,
   "HP": 91,
-  "Canon": 82,
+  "Canon": 81,
   "Lexmark": 77,
   "Xerox": 43,
   "Brother": 26,
   "Konica Minolta": 13,
-  "Sharp": 13,
+  "Sharp": 12,
   "UPrint": 7,
   "Utax": 6,
   "G&G": 3,
@@ -4574,17 +4567,17 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-10",
-  "produktu": 4140,
+  "datum": "2026-12-11",
+  "produktu": 4133,
   "sad": 1422,
   "tiskaren": 7042,
-  "odebrano": 0,
+  "odebrano": 7,
   "pridano": 0,
-  "nesparovano": 601,
+  "nesparovano": 599,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
-  "velikost_kb": 1158,
+  "velikost_kb": 1157,
   "doplnek": {
    "tiskaren_novych": 0,
    "tiskaren_rozsirenych": 0,

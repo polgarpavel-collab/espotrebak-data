@@ -55,7 +55,6 @@
 /canon-originalni-ink-pfi-711-m-6848c001-magenta-700ml
 /canon-originalni-ink-pgi-75-bk-pgi-7500xl-bk-black-20000str-high-capacity
 /canon-originalni-ink-pgi-75-y-pgi-7500xl-y-yellow-16500str-high-capacity
-/canon-originalni-toner-064hc-4936c002-cyan-high-capacity
 /canon-originalni-toner-064hy-4932c002-yellow-high-capacity
 /canon-originalni-toner-072-bk-5647c002-black-1400str-high-capacity
 /canon-originalni-toner-072-h-bk-5648c002-black-4100str-high-capacity
@@ -534,7 +533,6 @@
 /sharp-originalni-toner-mx-62gtba-black-65000str
 /sharp-originalni-toner-mx-62gtma-magenta-40000str
 /sharp-originalni-toner-mx-62gtya-yellow-40000str
-/sharp-originalni-toner-mx60gtca-cyan-24000str
 /sharp-originalni-toner-mx60gtma-magenta-24000str
 /sharp-originalni-toner-mx60gtya-yellow-24000str
 /sharp-originalni-toner-mxc50tc-cyan-13000str2
