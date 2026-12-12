@@ -1,14 +1,6 @@
 {
- "datum": "2026-12-11",
- "odebrano": [
-  "Canon originální toner 064 H C, 4936C001, cyan, 10500str., high capacity",
-  "HP originální ink 3YM62AE#301, HP 305XL, black, blistr, 240str., High yield",
-  "HP originální ink L0S58AE, HP 953, black, 1000str., 23,5ml",
-  "HP originální ink M0J94AE, HP 991X, magenta, 16000str.",
-  "HP originální ink M0J90AE, HP 991X, cyan, 16000str., 193ml",
-  "Sharp originální toner MX61GTCA, cyan, 24000str.",
-  "Konica Minolta originální toner A9K8150, TN713K, black, 48900str., poškozený obal typ"
- ],
+ "datum": "2026-12-12",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -4567,11 +4559,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-11",
+  "datum": "2026-12-12",
   "produktu": 4133,
   "sad": 1422,
   "tiskaren": 7042,
-  "odebrano": 7,
+  "odebrano": 0,
   "pridano": 0,
   "nesparovano": 599,
   "nesparovano_nove": 0,
