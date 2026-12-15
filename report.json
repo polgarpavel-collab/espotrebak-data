@@ -1,6 +1,9 @@
 {
- "datum": "2026-12-14",
- "odebrano": [],
+ "datum": "2026-12-15",
+ "odebrano": [
+  "Xerox originální toner 006R01046, black, 70000 (2x35000)str., 2ks",
+  "HP originální toner SU758A, MLT-D1052L, 1052L, black, 2500str., high capacity"
+ ],
  "pridano": [],
  "nesparovano": [
   {
@@ -4559,17 +4562,17 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-14",
-  "produktu": 4133,
-  "sad": 1422,
-  "tiskaren": 7042,
-  "odebrano": 0,
+  "datum": "2026-12-15",
+  "produktu": 4131,
+  "sad": 1420,
+  "tiskaren": 6997,
+  "odebrano": 2,
   "pridano": 0,
   "nesparovano": 599,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
-  "velikost_kb": 1157,
+  "velikost_kb": 1155,
   "doplnek": {
    "tiskaren_novych": 0,
    "tiskaren_rozsirenych": 0,
