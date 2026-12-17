@@ -593,7 +593,6 @@
 /xerox-originalni-toner-106r03620-black-2500str
 /xerox-originalni-toner-106r03767-magenta-10100str-high-capacity
 /xerox-originalni-toner-106r03768-cyan-10100str-high-capacity
-/xerox-originalni-toner-106r04050-cyan-16500str-pro-zapadni-trh-high-capacity
 /xerox-originalni-toner-106r04051-magenta-16500str-pro-zapadni-trh-high-capacity
 /xerox-originalni-toner-106r04052-yellow-16500str-pro-zapadni-trh-high-capacity
 /xerox-originalni-waste-toner-container-008r08101-121000str

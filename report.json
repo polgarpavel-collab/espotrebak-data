@@ -1,8 +1,6 @@
 {
- "datum": "2026-12-16",
- "odebrano": [
-  "Lexmark originální toner 54G0H00, black, 32500str."
- ],
+ "datum": "2026-12-17",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -2617,13 +2615,6 @@
    ]
   },
   {
-   "n": "Xerox originální Toner 106R04050, cyan, 16500str., pro Západní trh, high capacity",
-   "u": "/xerox-originalni-toner-106r04050-cyan-16500str-pro-zapadni-trh-high-capacity",
-   "kody": [
-    "106R04050"
-   ]
-  },
-  {
    "n": "Xerox originální Toner 106R04051, magenta, 16500str., pro Západní trh, high capacity",
    "u": "/xerox-originalni-toner-106r04051-magenta-16500str-pro-zapadni-trh-high-capacity",
    "kody": [
@@ -4547,7 +4538,7 @@
   "HP": 91,
   "Canon": 81,
   "Lexmark": 77,
-  "Xerox": 43,
+  "Xerox": 42,
   "Brother": 26,
   "Konica Minolta": 13,
   "Sharp": 12,
@@ -4561,13 +4552,13 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-16",
+  "datum": "2026-12-17",
   "produktu": 4130,
   "sad": 1419,
   "tiskaren": 6996,
-  "odebrano": 1,
+  "odebrano": 0,
   "pridano": 0,
-  "nesparovano": 599,
+  "nesparovano": 598,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
