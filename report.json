@@ -1,8 +1,6 @@
 {
- "datum": "2026-12-18",
- "odebrano": [
-  "G&G kompatibilní ink s C13T03A14010, 603XL, NP-R-0603XLBK, black, 500str."
- ],
+ "datum": "2026-12-19",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -4446,11 +4444,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-18",
+  "datum": "2026-12-19",
   "produktu": 4129,
   "sad": 1419,
   "tiskaren": 6996,
-  "odebrano": 1,
+  "odebrano": 0,
   "pridano": 0,
   "nesparovano": 584,
   "nesparovano_nove": 0,
