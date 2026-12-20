@@ -1,4 +1,4 @@
-# Index tonerů a inkoustů – 2026-12-19
+# Index tonerů a inkoustů – 2026-12-20
 
 - Produktů ve vyhledávači: **4129**, tiskáren: **6996**, velikost 1154 KB
 - Nově přidáno: **0**, odebráno (už nejsou v e-shopu): **0**
