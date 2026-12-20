@@ -69,15 +69,22 @@ jobs:
         run: |
           python3 esp_nb_index.py https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml .
           cat nb-report.md >> "$GITHUB_STEP_SUMMARY"
+      # 21. 12. 2026: aktuální ceny a sklad hotových herních sestav (karty na /herni-zona) → sestavy.json
+      - name: Ceny hotových herních sestav
+        if: steps.web.outputs.ok == '1'
+        continue-on-error: true   # když selže, indexy se uloží dál a web ukáže součty napsané na kartách
+        run: |
+          python3 esp_sestavy.py https://www.espotrebak.cz/fotky22220/xml/heureka_cz.xml https://www.espotrebak.cz/herni-zona . >> "$GITHUB_STEP_SUMMARY"
       - name: Uložit, jen pokud se index změnil
         if: steps.web.outputs.ok == '1'
         run: |
-          if [ -z "$(git status --porcelain -- toner-index.json nesparovano.txt nb-index.json)" ]; then
+          if [ -z "$(git status --porcelain -- toner-index.json nesparovano.txt nb-index.json sestavy.json)" ]; then
             echo "Index beze změn – nic se neukládá."
             exit 0
           fi
           git config user.name "espotrebak-index"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add toner-index.json report.json report.md nesparovano.txt nb-index.json nb-report.md
+          if [ -f sestavy.json ]; then git add sestavy.json; fi
           git commit -m "Index $(date +%F)"
           git push
