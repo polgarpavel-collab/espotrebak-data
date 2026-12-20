@@ -1,0 +1,213 @@
+/* Účel: ESP_HERNI_KONFIGURATOR – „Sestav si herní setup“ + tlačítka „Celá sestava do košíku“
+   Web: espotrebak.cz (Eshop-rychle, šablona New York), kategorie Herní centrum /herni-zona
+   Datum: 20. 12. 2026 – fáze 2 Herního centra
+   Načítá: měřicí kód ESP_ZAVADEC (Patička). Po úpravě zvýšit verzi V v zavaděči.
+   Jak to funguje:
+   - Skript se spustí jen tam, kde je v obsahu prvek #esp-konfigurator (hlavička kategorie /herni-zona).
+   - Produkty si bere přímo z výpisů kategorií e-shopu (stejná doména), takže ceny a sklad jsou vždy aktuální
+     a nic se nemusí ručně udržovat. Kategorie se načte až ve chvíli, kdy na ni zákazník klikne.
+   - Do košíku vkládá stejným formulářem jako tlačítko „Přidat do košíku“ (POST /1358598766/e-basket).
+   - Na webu se nezobrazuje nákupní cena ani dodavatel, jen prodejní cena s DPH a dostupnost. */
+(function () {
+  'use strict';
+  var root = document.getElementById('esp-konfigurator');
+  if (!root) return;
+
+  /* Kroky konfigurátoru: název, adresa kategorie, ikona (emoji jen jako zástupný symbol) */
+  var KROKY = [
+    { k: 'klav', n: 'Klávesnice', u: '/klavesnice' },
+    { k: 'mys', n: 'Myš', u: '/mysi2' },
+    { k: 'pod', n: 'Podložka', u: '/podlozky-pod-mys' },
+    { k: 'sluch', n: 'Sluchátka', u: '/sluchatka' },
+    { k: 'ovl', n: 'Ovladač / volant', u: '/gamepady' },
+    { k: 'zidle', n: 'Židle a stůl', u: '/kresla' },
+    { k: 'mic', n: 'Mikrofon', u: '/mikrofony2' },
+    { k: 'repro', n: 'Reproduktory', u: '/reproduktory2' },
+    { k: 'drz', n: 'Držák monitoru', u: '/drzaky-monitoru' }
+  ];
+  var BASKET = '/1358598766/e-basket';
+  var cache = {};          // načtené kategorie (klíč kroku → pole produktů)
+  var vyber = {};          // vybrané produkty (klíč kroku → produkt)
+  var aktivni = KROKY[0].k;
+  var rozpocet = 0;        // 0 = bez limitu
+
+  /* Formát ceny 1234 → „1 234 Kč“ */
+  function kc(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0Kč'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* Přečte produkty z jedné stránky výpisu kategorie */
+  function parsuj(html) {
+    var d = new DOMParser().parseFromString(html, 'text/html');
+    var out = [];
+    d.querySelectorAll('[data-selector="product"]').forEach(function (p) {
+      var a = p.querySelector('a[data-selector="name"]') || p.querySelector('a[data-link="product"]');
+      var img = p.querySelector('img');
+      var txt = (p.textContent || '').replace(/\s+/g, ' ');
+      var m = txt.match(/(\d[\d\s]*)\sKč/);               // první cena = s DPH
+      var skl = p.querySelector('.in-stock');
+      if (!a || !m) return;
+      out.push({
+        id: p.getAttribute('data-id'),
+        n: a.textContent.trim(),
+        u: a.getAttribute('href'),
+        img: img ? img.getAttribute('src') : '',
+        c: parseInt(m[1].replace(/\s/g, ''), 10),
+        sk: !!skl
+      });
+    });
+    var dalsi = d.querySelector('a[data-selector="next"]');
+    return { p: out, dalsi: dalsi ? dalsi.getAttribute('href') : null };
+  }
+
+  /* Načte celou kategorii (všechny stránky, od nejlevnějšího), výsledek uloží do sessionStorage */
+  function nacti(krok) {
+    if (cache[krok.k]) return Promise.resolve(cache[krok.k]);
+    var ss = sessionStorage.getItem('esp_konf_' + krok.k);
+    if (ss) { cache[krok.k] = JSON.parse(ss); return Promise.resolve(cache[krok.k]); }
+    var vse = [];
+    function strana(n) {
+      return fetch(krok.u + '?sort=3&page=' + n, { credentials: 'same-origin' })
+        .then(function (r) { return r.text(); })
+        .then(function (h) {
+          var r = parsuj(h); vse = vse.concat(r.p);
+          if (r.dalsi && n < 8) return strana(n + 1);
+        });
+    }
+    return strana(1).then(function () {
+      /* odstranění duplicit (stránkování někdy vrátí stejný produkt dvakrát) */
+      var videno = {};
+      vse = vse.filter(function (p) { if (videno[p.id]) return false; videno[p.id] = 1; return true; });
+      cache[krok.k] = vse;
+      try { sessionStorage.setItem('esp_konf_' + krok.k, JSON.stringify(vse)); } catch (e) {}
+      return vse;
+    });
+  }
+
+  function soucet() { var s = 0; for (var k in vyber) s += vyber[k].c; return s; }
+
+  /* Vykreslení: lišta kroků, mřížka produktů, souhrn */
+  function kresli() {
+    var s = soucet();
+    var zbyva = rozpocet ? rozpocet - s : 0;
+    var h = '<div class="ek-kroky">' + KROKY.map(function (k) {
+      return '<button type="button" data-k="' + k.k + '" class="ek-krok' + (k.k === aktivni ? ' on' : '') + (vyber[k.k] ? ' ok' : '') + '">' +
+        esc(k.n) + (vyber[k.k] ? ' ✓' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="ek-telo"><div class="ek-grid" id="ek-grid"><p class="ek-info">Načítám nabídku…</p></div>';
+    h += '<aside class="ek-souhrn"><p class="ek-h">Vaše sestava</p>';
+    h += '<label class="ek-roz">Rozpočet do <input type="number" min="0" step="100" value="' + (rozpocet || '') + '" placeholder="bez limitu" id="ek-roz"> Kč</label>';
+    var polozky = KROKY.filter(function (k) { return vyber[k.k]; });
+    h += polozky.length ? '<ul class="ek-pol">' + polozky.map(function (k) {
+      var p = vyber[k.k];
+      return '<li><span>' + esc(k.n) + '<br><a href="' + esc(p.u) + '">' + esc(p.n) + '</a></span><b>' + kc(p.c) + '</b><button type="button" data-del="' + k.k + '" aria-label="Odebrat">×</button></li>';
+    }).join('') + '</ul>' : '<p class="ek-info">Vyberte první díl sestavy vlevo.</p>';
+    h += '<p class="ek-sum">Celkem <b>' + kc(s) + '</b></p>';
+    if (rozpocet) {
+      var pr = Math.min(100, Math.round(s / rozpocet * 100));
+      h += '<div class="ek-bar"><i style="width:' + pr + '%"' + (zbyva < 0 ? ' class="over"' : '') + '></i></div>' +
+        '<p class="ek-zb">' + (zbyva >= 0 ? 'Zbývá ' + kc(zbyva) : 'Přes rozpočet o ' + kc(-zbyva)) + '</p>';
+    }
+    h += '<button type="button" class="ek-kosik"' + (polozky.length ? '' : ' disabled') + ' id="ek-kosik">Vložit sestavu do košíku</button>';
+    h += '<button type="button" class="ek-sdilet"' + (polozky.length ? '' : ' disabled') + ' id="ek-sdilet">Zkopírovat odkaz na sestavu</button>';
+    h += '</aside></div>';
+    root.innerHTML = h;
+    var krok = KROKY.filter(function (k) { return k.k === aktivni; })[0];
+    nacti(krok).then(function (list) { kresliGrid(list, zbyva); }).catch(function () {
+      document.getElementById('ek-grid').innerHTML = '<p class="ek-info">Nabídku se nepodařilo načíst. <a href="' + krok.u + '">Otevřít kategorii</a></p>';
+    });
+  }
+
+  function kresliGrid(list, zbyva) {
+    var g = document.getElementById('ek-grid'); if (!g) return;
+    var vybrany = vyber[aktivni];
+    var limit = rozpocet ? zbyva + (vybrany ? vybrany.c : 0) : Infinity;
+    var sk = list.filter(function (p) { return p.sk; });   // jen zboží skladem
+    if (!sk.length) { g.innerHTML = '<p class="ek-info">Momentálně nic skladem.</p>'; return; }
+    g.innerHTML = sk.map(function (p) {
+      var nad = p.c > limit;
+      return '<div class="ek-p' + (vybrany && vybrany.id === p.id ? ' sel' : '') + (nad ? ' nad' : '') + '">' +
+        '<a href="' + esc(p.u) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.n) + '" width="150" height="150"></a>' +
+        '<span class="ek-n">' + esc(p.n) + '</span><span class="ek-c">' + kc(p.c) + '</span>' +
+        '<button type="button" data-pick="' + p.id + '">' + (vybrany && vybrany.id === p.id ? 'Vybráno' : 'Vybrat') + '</button></div>';
+    }).join('');
+  }
+
+  /* Vložení více produktů do košíku postupně (stejný formulář jako na webu) */
+  function doKosiku(pids, btn) {
+    btn.disabled = true; var puv = btn.textContent; var i = 0;
+    function dalsi() {
+      if (i >= pids.length) { location.href = BASKET; return; }
+      btn.textContent = 'Vkládám ' + (i + 1) + '/' + pids.length + '…';
+      var fd = new FormData(); fd.append('pid', pids[i]); fd.append('variant_selected', '0'); fd.append('kusy', '1');
+      i++;
+      fetch(BASKET, { method: 'POST', body: fd, credentials: 'same-origin' }).then(dalsi, function () { btn.disabled = false; btn.textContent = puv; alert('Vložení se nepodařilo, zkuste to prosím znovu.'); });
+    }
+    dalsi();
+  }
+
+  /* Ovládání klikem (jeden posluchač pro celý konfigurátor) */
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.k) { aktivni = t.dataset.k; kresli(); }
+    else if (t.dataset.pick) {
+      var p = (cache[aktivni] || []).filter(function (x) { return x.id === t.dataset.pick; })[0];
+      if (p) { vyber[aktivni] = p; var idx = KROKY.findIndex(function (k) { return k.k === aktivni; }); if (KROKY[idx + 1] && !vyber[KROKY[idx + 1].k]) aktivni = KROKY[idx + 1].k; kresli(); }
+    }
+    else if (t.dataset.del) { delete vyber[t.dataset.del]; kresli(); }
+    else if (t.id === 'ek-kosik') { doKosiku(Object.keys(vyber).map(function (k) { return vyber[k].id; }), t); }
+    else if (t.id === 'ek-sdilet') {
+      var url = location.origin + location.pathname + '#setup=' + Object.keys(vyber).map(function (k) { return k + ':' + vyber[k].id; }).join(',');
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { t.textContent = 'Odkaz zkopírován'; }, function () { prompt('Odkaz na sestavu:', url); });
+    }
+  });
+  root.addEventListener('change', function (e) { if (e.target.id === 'ek-roz') { rozpocet = parseInt(e.target.value, 10) || 0; kresli(); } });
+
+  /* Tlačítka „Celá sestava do košíku“ u hotových sestav (data-pids="id,id,id") */
+  document.querySelectorAll('[data-esp-sestava]').forEach(function (b) {
+    b.addEventListener('click', function () { doKosiku(b.getAttribute('data-esp-sestava').split(','), b); });
+  });
+
+  /* Sdílená sestava z odkazu #setup=klav:123,mys:456 – dohledá produkty v kategoriích */
+  var m = location.hash.match(/setup=([\w:,]+)/);
+  if (m) {
+    var pary = m[1].split(',').map(function (x) { return x.split(':'); });
+    Promise.all(pary.map(function (pr) {
+      var krok = KROKY.filter(function (k) { return k.k === pr[0]; })[0];
+      return krok ? nacti(krok).then(function (l) { var p = l.filter(function (x) { return x.id === pr[1]; })[0]; if (p) vyber[pr[0]] = p; }) : null;
+    })).then(kresli);
+  } else kresli();
+
+  /* Vzhled – barvy z proměnných :root Vlastního CSS (s náhradními hodnotami) */
+  var st = document.createElement('style');
+  st.textContent =
+    '#esp-konfigurator{font-size:15px}' +
+    '#esp-konfigurator .ek-kroky{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}' +
+    '#esp-konfigurator .ek-krok{border:1px solid var(--line,#EBDDBF);background:#fff;color:var(--ink,#2E1D0E);border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}' +
+    '#esp-konfigurator .ek-krok.on{background:var(--accent,#F99502);border-color:var(--accent,#F99502)}' +
+    '#esp-konfigurator .ek-krok.ok:not(.on){border-color:var(--cart,#4A7A12);color:var(--cart,#4A7A12)}' +
+    '#esp-konfigurator .ek-telo{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:start}' +
+    '#esp-konfigurator .ek-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:640px;overflow:auto;padding:2px}' +
+    '#esp-konfigurator .ek-p{background:#fff;border:1px solid var(--line,#EBDDBF);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:center}' +
+    '#esp-konfigurator .ek-p img{width:100%;height:auto;max-width:130px;margin:0 auto;border-radius:12px}' +
+    '#esp-konfigurator .ek-p.sel{border:2px solid var(--cart,#4A7A12)}' +
+    '#esp-konfigurator .ek-p.nad{opacity:.45}' +
+    '#esp-konfigurator .ek-n{font-size:13px;line-height:1.3;color:var(--dark,#5A4636);flex:1}' +
+    '#esp-konfigurator .ek-c{font-weight:800;color:var(--ink,#2E1D0E)}' +
+    '#esp-konfigurator .ek-p button,#esp-konfigurator .ek-kosik{background:var(--cart,#4A7A12);color:#fff;border:0;border-radius:12px;padding:8px;font-weight:700;cursor:pointer}' +
+    '#esp-konfigurator .ek-p.sel button{background:var(--olive,#5B6B2A)}' +
+    '#esp-konfigurator .ek-souhrn{position:sticky;top:90px;background:var(--cream,#FFF7E6);border:1px solid var(--line,#EBDDBF);border-radius:20px;padding:16px}' +
+    '#esp-konfigurator .ek-h{font-weight:800;font-size:18px;margin:0 0 8px;color:var(--ink,#2E1D0E)}' +
+    '#esp-konfigurator .ek-roz input{width:90px;border:1px solid var(--line,#EBDDBF);border-radius:12px;padding:4px 8px}' +
+    '#esp-konfigurator .ek-pol{list-style:none;margin:10px 0;padding:0}' +
+    '#esp-konfigurator .ek-pol li{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#EBDDBF);font-size:13px}' +
+    '#esp-konfigurator .ek-pol button{border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted,#8A7360)}' +
+    '#esp-konfigurator .ek-sum{font-size:17px;margin:10px 0 6px}' +
+    '#esp-konfigurator .ek-bar{height:8px;background:#fff;border-radius:8px;overflow:hidden}' +
+    '#esp-konfigurator .ek-bar i{display:block;height:100%;background:var(--cart,#4A7A12)}#esp-konfigurator .ek-bar i.over{background:#B5432B}' +
+    '#esp-konfigurator .ek-zb{font-size:13px;margin:4px 0 10px;color:var(--muted,#8A7360)}' +
+    '#esp-konfigurator .ek-kosik{width:100%;padding:12px;font-size:15px;margin-top:6px}#esp-konfigurator .ek-kosik:disabled,#esp-konfigurator .ek-sdilet:disabled{opacity:.5;cursor:default}' +
+    '#esp-konfigurator .ek-sdilet{width:100%;margin-top:8px;background:#fff;border:1px solid var(--line,#EBDDBF);border-radius:12px;padding:8px;cursor:pointer}' +
+    '#esp-konfigurator .ek-info{color:var(--muted,#8A7360)}' +
+    '@media (max-width:900px){#esp-konfigurator .ek-telo{grid-template-columns:1fr}#esp-konfigurator .ek-souhrn{position:static}#esp-konfigurator .ek-grid{max-height:none;grid-template-columns:repeat(2,1fr)}}';
+  document.head.appendChild(st);
+})();
