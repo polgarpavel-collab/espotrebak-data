@@ -1,0 +1,51 @@
+/* ===== ÚVOD BEZ POSKAKOVÁNÍ =====
+   Účel: hlavní stránka má hned od prvního vykreslení konečné rozměry a místo pro bloky, které doplní skripty
+   Web: espotrebak.cz (Eshop-rychle, šablona New York) · Datum: 22. 12. 2026
+   Kam: Vlastní CSS, úplně na konec. Patří k esp-js-uvod-herni.txt (stejné rozměry). Mění jen hlavní stránku.
+   --rez-a = mezera pod bannerem (na mobilu i karta Tipy), --rez-b = místo pod vyhledávačem (Trhák, herní blok, značky),
+   --rez-v = výška vyhledávače. Když se skripty do 6 s nenačtou, rezerva sama zmizí. */
+body.page-route-homepage{--rez-a:409px;--rez-v:396px;--rez-b:1074px}
+@media (min-width:400px){body.page-route-homepage{--rez-b:1032px}}
+@media (min-width:500px){body.page-route-homepage{--rez-a:391px;--rez-v:356px;--rez-b:994px}}
+@media (min-width:701px){body.page-route-homepage{--rez-a:393px;--rez-b:888px}}
+@media (min-width:768px){body.page-route-homepage{--rez-a:395px;--rez-v:472px;--rez-b:973px}}
+@media (min-width:821px){body.page-route-homepage{--rez-a:155px}}
+@media (min-width:992px){body.page-route-homepage{--rez-a:147px;--rez-v:372px;--rez-b:854px}}
+@media (min-width:1200px){body.page-route-homepage{--rez-a:70px;--rez-v:327px;--rez-b:796px}}
+@media (min-width:1500px){body.page-route-homepage{--rez-b:552px}}
+@media (min-width:1600px){body.page-route-homepage{--rez-b:535px}}
+@keyframes esp-rezerva-konec{to{margin-bottom:24px}}
+
+/* horní lišta hned v jednom řádku (dřív se zúžila až skriptem a obsah povyskočil o 36 px) */
+body.page-route-homepage #article-menu li>a{padding:9px 10px!important;letter-spacing:.2px!important}
+
+/* banner: konečná velikost a vzhled karty ještě před skriptem */
+body.page-route-homepage #id-content-center>#id-main-slider{box-sizing:border-box;overflow:hidden;margin:0;padding:12px;background:#fff;border-radius:20px;
+  margin-bottom:calc(var(--rez-a) + var(--rez-v) + var(--rez-b));animation:esp-rezerva-konec 0s linear 6s forwards}
+body.page-route-homepage #id-main-slider .swiper-container{aspect-ratio:2/1;overflow:hidden}
+body.page-route-homepage #id-main-slider .swiper-pagination{display:none!important}
+@media (max-width:700px){body.page-route-homepage #id-content-center>#id-main-slider{padding:8px}}
+@media (min-width:821px){body.page-route-homepage #id-content-center>#id-main-slider{width:calc((100% - 16px)*2/3)}}
+
+/* mezikrok: vyhledávač už je vložený, zbytek ještě ne */
+body.page-route-homepage #id-content-center:has(>#esp-tiles)>#id-main-slider{margin-bottom:var(--rez-a)}
+body.page-route-homepage #id-content-center:not(:has(>#esp-hero))>#esp-tiles{margin:0 0 var(--rez-b);animation:esp-rezerva-konec 0s linear 6s forwards}
+body.page-route-homepage #esp-xmas{display:none!important}
+
+/* karta Tipy a Trhák dne: místo pro produkty, než se načtou jejich ceny */
+body.page-route-homepage .eh-prod:empty{display:grid!important;min-height:121px}
+body.page-route-homepage #esp-pravy .esp-trhak[hidden]{display:block!important;box-sizing:border-box;min-height:242px}
+@media (max-width:560px){body.page-route-homepage #esp-pravy .esp-trhak[hidden]{min-height:234px}}
+
+/* široký monitor od 1500 px: rozložení se třemi sloupci hned, ne až po skriptu */
+@media (min-width:1500px){
+  body.page-route-homepage :is(#id-content-top,.main-grid,.c1489>.c31,.c2129>.c2130,.c1502>.c24){max-width:1580px!important}
+  body.page-route-homepage .layout-type-homepage .main-grid{grid-template-columns:310px minmax(0,1fr) 290px!important}
+  body.page-route-homepage #id-content-wrapper-left{grid-column:1!important}
+  body.page-route-homepage #id-content-wrapper-center{grid-column:2!important;min-width:0}
+  body.page-route-homepage #id-content-wrapper-right{display:block!important;grid-column:3!important;grid-row:3!important;align-self:start;padding-left:24px}
+  body.page-route-homepage #id-content-right{display:block!important}
+  body.page-route-homepage #id-content-center{width:auto!important}
+  body.page-route-homepage #esp-pravy .esp-trhak[hidden]{min-height:402px}
+}
+/* ===== konec: ÚVOD BEZ POSKAKOVÁNÍ ===== */

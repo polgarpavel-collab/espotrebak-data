@@ -1,0 +1,324 @@
+/* Účel: ESP_UVOD – nová úvodní stránka (finál ke schválení, varianta „menší banner“):
+         - nahoře banner na 2/3 šířky + vedle karta Tipy a akce (akvarel) se 3 produkty s nejvyšší slevou
+         - pod bannerem záložky s popisky místo teček
+         - vyhledávač Najdi náplň a nový herní blok ve stylu E (akvarel, malůvky; bez růžové)
+         - pruh Oblíbené značky
+         - pravý panel (od šířky okna 1500 px): Trhák dne, Proč u nás, Z blogu;
+           pod 1500 px a na mobilu jen Trhák dne jako široká karta hned pod vyhledávačem
+   Web: espotrebak.cz (Eshop-rychle, šablona New York 2.286), jen úvodní stránka
+   Datum: 21. 12. 2026 – schváleno Pavlem 21. 12. 1:52 (Trhák pod vyhledávač)
+   Nasazení: Správce souborů → /fotky22220/esp-js-uvod-herni.txt
+             ESP_ZAVADEC: řádek ['uvod-herni', path === '/'] a zvýšit V. Vrácení = odebrat řádek.
+   Křehké (po aktualizaci šablony zkontrolovat): ceny v kartě produktu .c316 .c1551 (stará) / .c316 .c317 (nová),
+             mřížka .main-grid (levý sloupec 1/4, střed 4/13, řádek 3) a prázdný #id-content-right pro pravý panel.
+   Box #esp-xmas (esp-js-tipy-banner.txt) se jen skryje, soubor zůstává. */
+(function () {
+  'use strict';
+  var slider = document.getElementById('id-main-slider');
+  var najdi = document.getElementById('esp-tiles');
+  if (!slider || document.getElementById('esp-hero')) return;
+  var css = '';
+  var kc = function (t) { return parseInt(String(t).replace(/[^0-9]/g, ''), 10) || 0; };
+  var fmt = function (n) { return n.toLocaleString('cs-CZ') + ' Kč'; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  /* ---------- malůvky: čárové ikonky v SVG (bez obrázků navíc) ---------- */
+  var IKO = {
+    tiskarna: '<rect x="6" y="14" width="36" height="18" rx="4"/><path d="M14 14V5h20v9M14 28h20v14H14z"/><path d="M18 34h12M18 38h8"/>',
+    kapka: '<path d="M24 4C24 4 10 20 10 29a14 14 0 0 0 28 0C38 20 24 4 24 4z"/><path d="M17 30a7 7 0 0 0 7 7"/>',
+    baterie: '<rect x="4" y="14" width="36" height="20" rx="4"/><path d="M40 20h4v8h-4M12 20v8M18 20v8M24 20v8"/>',
+    papir: '<path d="M10 4h20l8 8v32H10z"/><path d="M30 4v8h8M16 20h16M16 26h16M16 32h10"/>',
+    ovladac: '<path d="M12 16h24a8 8 0 0 1 8 8l2 10a5 5 0 0 1-9 3l-4-5H15l-4 5a5 5 0 0 1-9-3l2-10a8 8 0 0 1 8-8z"/><path d="M14 22v8M10 26h8"/><circle cx="32" cy="24" r="1.5"/><circle cx="36" cy="28" r="1.5"/>',
+    sluchatka: '<path d="M8 30v-6a16 16 0 0 1 32 0v6"/><rect x="5" y="28" width="9" height="14" rx="3"/><rect x="34" y="28" width="9" height="14" rx="3"/>',
+    klavesnice: '<rect x="3" y="14" width="42" height="22" rx="4"/><path d="M9 21h2M15 21h2M21 21h2M27 21h2M33 21h2M39 21h2M9 27h2M15 27h2M33 27h2M39 27h2M14 31h20"/>',
+    mys: '<rect x="13" y="6" width="22" height="36" rx="11"/><path d="M24 6v12"/>',
+    procenta: '<circle cx="14" cy="14" r="6"/><circle cx="34" cy="34" r="6"/><path d="M38 10L10 38"/>',
+    darek: '<rect x="6" y="18" width="36" height="24" rx="3"/><path d="M4 12h40v6H4zM24 12v30M24 12c-4-8-14-8-12-2s12 2 12 2zM24 12c4-8 14-8 12-2s-12 2-12 2z"/>',
+    cenovka: '<path d="M6 24L24 6h16v16L22 40z"/><circle cx="32" cy="14" r="3"/>',
+    hvezda: '<path d="M24 6l3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/>'
+  };
+  /* vrstva malůvek: seznam [ikona, x %, y %, velikost px, otočení] */
+  function malovky(barva, seznam) {
+    var d = document.createElement('div'); d.className = 'esp-malovky';
+    d.innerHTML = seznam.map(function (i) {
+      return '<svg viewBox="0 0 48 48" style="left:' + i[1] + '%;top:' + i[2] + '%;width:' + i[3] + 'px;height:' + i[3] + 'px;transform:rotate(' + i[4] + 'deg)" fill="none" stroke="' + barva + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IKO[i[0]] + '</svg>';
+    }).join('');
+    return d;
+  }
+  function ico(d) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var SIP = '<span class="est-go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+
+  /* ---------- 1) horní řada: banner 2/3 + karta Tipy a akce ---------- */
+  var hero = document.createElement('div'); hero.id = 'esp-hero';
+  slider.parentNode.insertBefore(hero, slider);
+  hero.appendChild(slider);
+  var tipy = document.createElement('div'); tipy.className = 'eh-tipy';
+  tipy.appendChild(malovky('#8A4B08', [['procenta', 66, 6, 40, -10], ['darek', 80, 52, 42, 8], ['cenovka', 58, 64, 30, 14], ['hvezda', 90, 6, 16, 0], ['hvezda', 50, 4, 14, 0]]));
+  tipy.insertAdjacentHTML('beforeend',
+    '<span class="eh-lab">Tipy a akce</span>' +
+    '<a class="eh-t" href="/tipy-a-akce">Slevy až 25 %</a>' +
+    '<span class="eh-p">Přes 70 vybraných produktů, akce platí do 28. 2. 2027.</span>' +
+    '<div class="eh-prod"></div>' +
+    '<a class="eh-b" href="/tipy-a-akce">Všechny tipy a akce →</a>');
+  hero.appendChild(tipy);
+  var xmas = document.getElementById('esp-xmas'); if (xmas) xmas.style.display = 'none';
+
+  /* ---------- 2) záložky s popisky pod bannerem (popisek = alt obrázku do pomlčky) ---------- */
+  var sc = slider.querySelector('.swiper-container');
+  var slidy = [].slice.call(slider.querySelectorAll('.swiper-slide:not(.swiper-slide-duplicate)'));
+  /* krátké popisky podle odkazu banneru (jinak se vezme alt obrázku do pomlčky, tečky nebo otazníku) */
+  var KRATKE = {
+    '/najdi-naplne-do-tiskarny': 'Cena za stránku', '/kancelarsky-nabytek': 'Ergonomická kancelář', '/1358598766/e-search?q=powerbanka': 'Powerbanky',
+    '/1358598766/e-search?q=uprint': 'Náplně UPrint', '/dilna-a-zahrada': 'Nářadí do dílny', '/filamenty': 'Filamenty Spectrum',
+    '/1358598766/e-search?q=the+filament': 'The Filament', '/pro-sklad': 'Vše do kanceláře', '/tiskarny': 'Tiskárny a papíry'
+  };
+  function popisek(s) {
+    var a = s.querySelector('a[href]'), h = a && a.getAttribute('href');
+    if (h && KRATKE[h]) return KRATKE[h];
+    var i = s.querySelector('img'), t = (i && (i.alt || i.title)) || '';
+    t = t.split(' – ')[0].split('. ')[0].split('? ')[0];
+    return t.length > 26 ? t.slice(0, 24).replace(/\s+\S*$/, '') + '…' : t;
+  }
+  var zal = document.createElement('div'); zal.id = 'esp-zalozky';
+  zal.innerHTML = slidy.map(function (s, i) { return '<button type="button" data-i="' + i + '">' + esc(popisek(s) || 'Banner ' + (i + 1)) + '</button>'; }).join('');
+  if (sc && slidy.length > 1) sc.parentNode.insertBefore(zal, sc.nextSibling);
+  function aktivni() {
+    var sw = sc && sc.swiper, k = sw ? sw.realIndex : 0;
+    [].forEach.call(zal.children, function (b, i) { b.classList.toggle('on', i === k); });
+    var on = zal.children[k]; if (on) zal.scrollLeft = on.offsetLeft - zal.offsetWidth / 2 + on.offsetWidth / 2;
+  }
+  zal.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && sc && sc.swiper) sc.swiper.slideToLoop(+b.dataset.i); });
+  /* Swiper se inicializuje až po načtení – napojit se, jakmile existuje */
+  (function napoj(n) {
+    if (sc && sc.swiper) { sc.swiper.on('slideChange', aktivni); sc.swiper.update(); aktivni(); }
+    else if (n < 40) setTimeout(function () { napoj(n + 1); }, 150);
+  })(0);
+
+  /* ---------- 3) vyhledávač Najdi náplň: styl E (oranžová, žlutá, olivová) + malůvky ---------- */
+  if (najdi) {
+    var b1 = najdi.querySelector('.est-band');
+    if (b1) b1.prepend(malovky('#8A4B08', [['tiskarna', 70, 6, 70, -6], ['kapka', 83, 4, 40, 12], ['baterie', 88, 30, 46, -8], ['papir', 62, 12, 40, 8], ['hvezda', 58, 3, 20, 0], ['hvezda', 95, 8, 16, 0]]));
+  }
+
+  /* ---------- 4) herní blok pod vyhledávačem (stejné třídy .est-* jako Najdi náplň) ---------- */
+  var herni = null;
+  if (najdi) {
+    var ROZ = [[600, 'Začátečník'], [1100, 'Start'], [1800, 'Hráč'], [3000, 'Pokročilý'], [4500, 'Streamer'], [6500, 'Závodník'], [9000, 'Kompletní stanice']];
+    var KARTY = [
+      [ico('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'), '/klavesnice', 'Klávesnice', 'Mechanické i membránové'],
+      [ico('<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>'), '/mysi2', 'Myši', 'Drátové i bezdrátové'],
+      [ico('<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>'), '/sluchatka', 'Sluchátka', 'S mikrofonem, 7.1 zvuk'],
+      [ico('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), '/herni-zona#sestav-si-setup', 'Sestav si setup', 'Krok za krokem s rozpočtem']
+    ];
+    herni = document.createElement('div'); herni.id = 'esp-herni-uvod';
+    herni.innerHTML = '<div class="est-band"><div class="est-top"><div><span class="est-kick">Herní centrum</span>' +
+      '<span class="est-h">Herní setup podle rozpočtu</span></div><a class="est-all" href="/herni-zona">Celé Herní centrum →</a></div>' +
+      '<div class="ehu-roz">' + ROZ.map(function (r) { return '<a href="/herni-zona#hotove-sestavy" title="Sestava ' + r[1] + '">do ' + fmt(r[0]) + '</a>'; }).join('') + '</div>' +
+      '<div class="est-grid">' + KARTY.map(function (k) {
+        return '<a class="est" href="' + k[1] + '"><span class="est-ico">' + k[0] + '</span><span class="est-tx"><span class="est-t">' + k[2] + '</span><span class="est-p">' + k[3] + '</span></span>' + SIP + '</a>';
+      }).join('') + '</div></div>';
+    herni.firstChild.prepend(malovky('#4B2A85', [['ovladac', 70, 6, 70, -8], ['sluchatka', 84, 3, 48, 10], ['klavesnice', 86, 30, 54, -4], ['mys', 62, 14, 36, 12], ['hvezda', 58, 3, 20, 0], ['hvezda', 96, 10, 16, 0]]));
+    najdi.parentNode.insertBefore(herni, najdi.nextSibling);
+  }
+
+  /* ---------- 5) pruh Oblíbené značky (odkaz na vyhledávání) ---------- */
+  /* značky: [název, odkaz] – tiskárenské značky a Verbatim/Graphite mají vlastní stránku, ostatní vedou do vyhledávání
+     (hledání „hp“ nefunguje – vyhledávač chce aspoň 3 znaky) */
+  var ZN = [['HP', '/hp'], ['Canon', '/canon'], ['Epson', '/epson'], ['Brother', '/brother'], ['Samsung', '/samsung'], ['Xerox', '/xerox'], ['Lexmark', '/lexmark'],
+    ['Genius', 0], ['Marvo', 0], ['Spectrum', 0], ['Verbatim', '/verbatim'], ['Graphite', '/graphite']];
+  var zn = document.createElement('div'); zn.id = 'esp-znacky';
+  zn.innerHTML = '<div class="zn-top"><span class="zn-kick">Oblíbené značky</span><a href="/najdi-naplne-do-tiskarny">Náplně podle tiskárny →</a></div><div class="zn-r">' +
+    ZN.map(function (z) { return '<a href="' + (z[1] || '/1358598766/e-search?q=' + encodeURIComponent(z[0].toLowerCase())) + '">' + z[0] + '</a>'; }).join('') + '</div>';
+  var zaco = herni || najdi || hero;
+  zaco.parentNode.insertBefore(zn, zaco.nextSibling);
+
+  /* ---------- 6) pravý panel: Trhák dne, Proč u nás, Z blogu ---------- */
+  var cc = document.getElementById('id-content-center');
+  var panel = document.createElement('aside'); panel.id = 'esp-pravy';
+  var blogImg = document.querySelector('a[href="/herni-setup-podle-rozpoctu"] img');
+  panel.innerHTML =
+    '<div class="eh-k esp-trhak" hidden></div>' +
+    '<div class="eh-k eh-druha"><span class="eh-lab">Proč u nás</span>' +
+      '<span class="eh-row"><b>🚚</b><span><strong>Expedice do 16:00</strong><br>skladem odesíláme týž den</span></span>' +
+      '<span class="eh-row"><b>🎁</b><span><strong>Doprava zdarma</strong><br>od 5 000 Kč bez DPH</span></span>' +
+      '<span class="eh-row"><b>💬</b><span><strong>Poradíme s výběrem</strong><br>telefon i WhatsApp</span></span></div>' +
+    '<div class="eh-k eh-druha"><span class="eh-lab">Z blogu</span>' +
+      (blogImg ? '<a href="/herni-setup-podle-rozpoctu"><img class="eh-blog" src="' + blogImg.src + '" alt=""></a>' : '') +
+      '<a class="eh-t2" href="/herni-setup-podle-rozpoctu">Herní setup podle rozpočtu</a><a class="eh-b2" href="/herni-setup-podle-rozpoctu">Číst článek →</a></div>';
+  /* široká obrazovka: panel vpravo vedle obsahu; užší: karty pod pruhem značek */
+  var mq = window.matchMedia('(min-width:1500px)');
+  function umisti() {
+    var pravy = document.getElementById('id-content-right');
+    if (mq.matches && pravy) {
+      pravy.appendChild(panel); document.documentElement.classList.add('esp-siroky');
+      /* hlavička a patička: kontejnery s max-width 1270 px (mimo .main-grid) roztáhnout na 1580 px – podle computed stylu, ne podle tříd */
+      [].forEach.call(document.querySelectorAll('body *:not(.main-grid *)'), function (el) {
+        if (el.offsetWidth > 1000 && getComputedStyle(el).maxWidth === '1270px') el.classList.add('esp-w1580');
+      });
+      /* horní hrana panelu = horní hrana první karty levého menu */
+      var lm = document.getElementById('eshop-menu'), wr = document.getElementById('id-content-wrapper-right');
+      var zarovnej = function () { if (lm && wr) panel.style.paddingTop = Math.max(0, Math.round(lm.getBoundingClientRect().top - wr.getBoundingClientRect().top)) + 'px'; };
+      zarovnej(); setTimeout(zarovnej, 120);   /* 22. 12. 2026: zarovnat hned, ne až po 120 ms */ window.addEventListener('load', zarovnej);
+    }
+    else { panel.style.paddingTop = ''; var po = najdi || zn; po.parentNode.insertBefore(panel, po.nextSibling); document.documentElement.classList.remove('esp-siroky'); }
+    setTimeout(function () { if (sc && sc.swiper) sc.swiper.update(); }, 60);
+  }
+  umisti();
+  if (mq.addEventListener) mq.addEventListener('change', umisti); else if (mq.addListener) mq.addListener(umisti);
+
+  /* ---------- 7) produkty z Tipů: 3 s nejvyšší slevou do karty + Trhák dne (mezipaměť na 1 hodinu) ---------- */
+  /* Trhák dne se střídá v PREP hodin místního času – až po nočním importu feedu, aby měl aktuální cenu */
+  var PREP = 6;
+  var den = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4 - PREP * 36e5) / 864e5);
+  /* data Tipů se v prohlížeči drží nejvýš 1 hodinu, pak se načtou znovu z webu (aktuální cena a sklad) */
+  var hod = Math.floor(Date.now() / 36e5);
+  /* po skončení akce Tipů (28. 2. 2027) zmizí z karty věta s datem */
+  if (new Date() >= new Date(2027, 2, 1)) { var pd = tipy.querySelector('.eh-p'); if (pd) pd.textContent = 'Vybrané produkty se slevou.'; }
+  function nactiTipy() {
+    try { var c = JSON.parse(sessionStorage.getItem('esp_uvod_tipy') || 'null'); if (c && c.hod === hod) return Promise.resolve(c.p); } catch (e) {}
+    var stranky = [1, 2, 3, 4, 5].map(function (n) {   /* 18 produktů na stránku, Tipů je kolem 72 */
+      return fetch('/tipy-a-akce?sort=3' + (n > 1 ? '&page=' + n : ''), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+    });
+    return Promise.all(stranky).then(function (htmls) {
+      var vid = {}, p = [];
+      htmls.forEach(function (html) {
+        if (!html) return;
+        var dok = new DOMParser().parseFromString(html, 'text/html');
+        [].forEach.call(dok.querySelectorAll('#id-category-product-box [data-selector="product"]'), function (el) {
+          var stara = el.querySelector('.c316 .c1551'), nova = el.querySelector('.c316 .c317'), sk = el.querySelector('.in-stock');
+          var a = el.querySelector('a[data-link]') || el.querySelector('a[href]'), img = el.querySelector('img'), nm = el.querySelector('[data-selector="name"]');
+          if (!stara || !nova || !sk || !a || !nm || vid[el.dataset.id]) return;
+          var s = kc(stara.lastChild ? stara.lastChild.textContent : stara.textContent), n = kc(nova.textContent);
+          if (!s || !n || n >= s) return;
+          vid[el.dataset.id] = 1;
+          p.push({ id: el.dataset.id, nazev: nm.textContent.trim(), href: a.getAttribute('href'), img: img ? (img.getAttribute('data-src') || img.getAttribute('src')) : '',
+            stara: s, nova: n, sleva: Math.round((1 - n / s) * 100), ks: kc(sk.textContent) });
+        });
+      });
+      try { sessionStorage.setItem('esp_uvod_tipy', JSON.stringify({ hod: hod, p: p })); } catch (e) {}
+      return p;
+    });
+  }
+  nactiTipy().then(function (p) {
+    /* 22. 12. 2026: CSS drží pro Trhák místo předem – když žádný není, prázdnou kartu odstranit */
+    var bezT = function () { var k = panel.querySelector('.esp-trhak[hidden]'); if (k) k.parentNode.removeChild(k); };
+    if (!p || !p.length) { bezT(); return; }
+    /* Trhák dne: sleva aspoň 10 %, mění se každý den */
+    var kand = p.filter(function (x) { return x.sleva >= 10; });
+    var T = kand.length ? kand[den % kand.length] : null;
+    if (!T) bezT();
+    if (T) {
+      var t = panel.querySelector('.esp-trhak');
+      /* styl E: akvarelové pozadí + malůvky jako karta Tipy a vyhledávač (malůvky se doplní za obsah níže) */
+      t.innerHTML = '<span class="eh-lab">Trhák dne</span><a class="tr-img" href="' + esc(T.href) + '"><img src="' + esc(T.img) + '" alt=""><b>−' + T.sleva + ' %</b></a>' +
+        '<a class="tr-n" href="' + esc(T.href) + '">' + esc(T.nazev) + '</a>' +
+        '<div class="tr-c"><s>' + fmt(T.stara) + '</s><strong>' + fmt(T.nova) + '</strong></div>' +
+        '<div class="tr-sk">' + (T.ks >= 50 ? '✓ Skladem 50+ ks' : T.ks > 0 ? 'Zbývá ' + T.ks + ' ks' : '✓ Skladem') + '</div>' +
+        /* odpočet = kdy se vymění Trhák (sleva Tipů trvá dál, proto ne „končí“) */
+        '<div class="tr-cas">Další trhák za <b class="tr-odp">--:--:--</b></div>' +
+        '<form method="POST" action="/1358598766/e-basket"><input type="hidden" name="pid" value="' + esc(T.id) + '"><input type="hidden" name="kusy" value="1"><button type="submit">Do košíku</button></form>';
+      t.prepend(malovky('#B5371C', [['procenta', 70, 2, 36, -10], ['hvezda', 58, 3, 14, 0], ['cenovka', 84, 44, 28, 14], ['hvezda', 92, 62, 14, 0], ['darek', 82, 84, 30, 8]]));
+      t.hidden = false;
+      var z = function (x) { return (x < 10 ? '0' : '') + x; };
+      var tik = function () { var n = new Date(), k = new Date(n); k.setHours(PREP, 0, 0, 0); if (k <= n) k.setDate(k.getDate() + 1); var s = Math.floor((k - n) / 1000);
+        var el = t.querySelector('.tr-odp'); if (el) el.textContent = z(Math.floor(s / 3600)) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); };
+      tik(); setInterval(tik, 1000);
+    }
+    /* karta Tipy: 3 produkty s nejvyšší slevou (bez dnešního Trháku) */
+    /* počet produktů v akci podle skutečného stavu */
+    if (p.length >= 10 && new Date() < new Date(2027, 2, 1)) tipy.querySelector('.eh-p').textContent = p.length + ' vybraných produktů se slevou, akce platí do 28. 2. 2027.';
+    var top = p.filter(function (x) { return !T || x.id !== T.id; }).sort(function (a, b) { return b.sleva - a.sleva; }).slice(0, 3);
+    tipy.querySelector('.eh-prod').innerHTML = top.map(function (x) {
+      return '<a href="' + esc(x.href) + '" title="' + esc(x.nazev) + '"><span class="ep-img"><img src="' + esc(x.img) + '" alt="" loading="lazy"><b>−' + x.sleva + ' %</b></span><span class="ep-c">' + fmt(x.nova) + '</span></a>';
+    }).join('');
+  });
+
+  /* ---------- 8) vzhled ---------- */
+  /* herní blok přebírá pravidla bloku Najdi náplň (#esp-tiles → #esp-herni-uvod), ať jsou oba vždy stejné */
+  [].forEach.call(document.styleSheets, function (ss) {
+    var r; try { r = ss.cssRules; } catch (e) { return; }
+    [].forEach.call(r || [], function (x) { if (x.cssText.indexOf('#esp-tiles') > -1) css += x.cssText.split('#esp-tiles').join('#esp-herni-uvod'); });
+  });
+  css +=
+    /* horní lišta v jednom řádku */
+    '#article-menu li>a{padding:9px 10px!important;letter-spacing:.2px!important}' +
+    /* horní řada */
+    '#esp-hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:24px}' +
+    '#esp-hero #id-main-slider{min-width:0;width:100%;overflow:hidden;margin:0;background:#fff;border-radius:20px;padding:12px;box-shadow:var(--shadow,0 4px 14px rgba(46,29,14,.08))}' +
+    '#esp-hero #id-main-slider .swiper-container{width:100%;max-width:100%;border-radius:12px}#id-main-slider .swiper-pagination{display:none!important}' +
+    /* záložky */
+    '#esp-zalozky{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 0;scroll-behavior:smooth}#esp-zalozky::-webkit-scrollbar{display:none}' +
+    '#esp-zalozky button{flex:0 0 auto;border:1px solid #EBDDBF;background:#FFF7E6;color:#5A4636;border-radius:12px;padding:7px 12px;font:700 13px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}' +
+    '#esp-zalozky button:hover{border-color:#F99502;color:#2E1D0E}#esp-zalozky button.on{background:#F99502;border-color:#F99502;color:#2E1D0E}' +
+    /* malůvky */
+    '.esp-malovky{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.30}.esp-malovky svg{position:absolute}' +
+    '@media (max-width:700px){.esp-malovky svg:nth-child(n+4){display:none}}' +
+    /* karta Tipy a akce – akvarel */
+    '.eh-tipy{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;border-radius:20px;padding:20px;box-shadow:var(--shadow,0 4px 14px rgba(46,29,14,.08));border:1px solid #F0DDBA;color:#2E1D0E;' +
+      'background:radial-gradient(70% 90% at 0% 0%,#FFD9A0 0%,transparent 62%),radial-gradient(60% 80% at 100% 0%,#FFEA9E 0%,transparent 62%),radial-gradient(70% 90% at 80% 100%,#E3EDB8 0%,transparent 60%),#FFF7E6}' +
+    '.eh-tipy>*:not(.esp-malovky){position:relative;z-index:1}' +
+    '.eh-lab{align-self:flex-start;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:12px;padding:3px 9px}' +
+    '.eh-tipy .eh-lab{background:#4A7A12;color:#fff}' +
+    '.eh-tipy .eh-t{font-size:26px;font-weight:800;line-height:1.15;color:#2E1D0E!important;text-decoration:none!important}' +
+    '.eh-tipy .eh-p{font-size:14px;line-height:1.45;color:#5A4636}' +
+    '.eh-prod{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0}.eh-prod:empty{display:none}' +
+    '.eh-prod a{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(255,255,255,.9);border-radius:12px;padding:8px;text-decoration:none!important;transition:transform .15s}.eh-prod a:hover{transform:translateY(-2px)}' +
+    '.eh-prod .ep-img{position:relative;display:block;width:100%}.eh-prod img{display:block;width:100%;height:84px;object-fit:contain;mix-blend-mode:multiply}' +
+    '.eh-prod b{position:absolute;left:-2px;top:-2px;background:#B5371C;color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 6px}' +
+    '.eh-prod .ep-c{color:#B5371C;font-weight:800;font-size:13px;white-space:nowrap}' +
+    '.eh-tipy .eh-b{margin-top:auto;align-self:flex-start;font-weight:800;font-size:15px;border-radius:12px;padding:10px 16px;background:#F99502;color:#2E1D0E!important;text-decoration:none!important}.eh-tipy .eh-b:hover{background:#E08700}' +
+    /* styl E – vyhledávač (oranžová, žlutá, olivová) */
+    '.est-band{position:relative;overflow:hidden}.est-band>*:not(.esp-malovky){position:relative;z-index:1}' +
+    '#esp-tiles .est-band{background:radial-gradient(60% 90% at 0% 0%,#FFD9A0 0%,transparent 60%),radial-gradient(55% 80% at 100% 0%,#FFEA9E 0%,transparent 62%),radial-gradient(60% 90% at 70% 100%,#E3EDB8 0%,transparent 60%),#FFF7E6!important;border:1px solid #F0DDBA!important;box-shadow:0 10px 26px rgba(46,29,14,.10)!important}' +
+    '#esp-tiles .est-h{color:#2E1D0E!important}#esp-tiles .est-kick{color:#C46F00!important}#esp-tiles .est-all{color:#8A4B08!important}' +
+    '#esp-tiles form{background:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.8),0 8px 20px rgba(196,111,0,.18)!important}#esp-tiles form button{background:#F99502!important;color:#2E1D0E!important}' +
+    '#esp-tiles a.est{background:rgba(255,255,255,.85)!important;border:1px solid rgba(255,255,255,.9)!important}#esp-tiles .est-go{background:#F99502!important;color:#2E1D0E!important}#esp-tiles .est-ico{background:#FFE7BF!important;color:#C46F00!important}' +
+    /* styl E – herní blok (fialová, mentolová, modrá) */
+    '#esp-herni-uvod{margin:18px 0 0;container-type:inline-size}' +
+    '#esp-herni-uvod .est-band{background:radial-gradient(60% 90% at 0% 0%,#D9C6FF 0%,transparent 60%),radial-gradient(55% 80% at 100% 0%,#BFEBDC 0%,transparent 62%),radial-gradient(60% 90% at 70% 100%,#BFD6FF 0%,transparent 60%),#F7F3FF!important;border:1px solid #E2D6FA!important;box-shadow:0 10px 26px rgba(75,42,133,.12)!important}' +
+    '#esp-herni-uvod .est-h{color:#2B1745!important}#esp-herni-uvod .est-kick{color:#6B3FB5!important}#esp-herni-uvod .est-all{color:#6B3FB5!important}' +
+    '#esp-herni-uvod .ehu-roz{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}' +
+    '#esp-herni-uvod .ehu-roz a{background:rgba(255,255,255,.85);border:1px solid #fff;color:#4B2A85!important;border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px;text-decoration:none!important}' +
+    '#esp-herni-uvod .ehu-roz a:hover{background:#6B3FB5;color:#fff!important}' +
+    '#esp-herni-uvod a.est{background:rgba(255,255,255,.85)!important;border:1px solid #fff!important}#esp-herni-uvod .est-go{background:#7B52C9!important;color:#fff!important}#esp-herni-uvod .est-ico{color:#6B3FB5!important;background:#F1E9FF!important}' +
+    /* pruh značek */
+    '#esp-znacky{margin:18px 0 0;background:#fff;border:1px solid #EBDDBF;border-radius:20px;padding:16px 20px;box-shadow:0 4px 14px rgba(46,29,14,.06)}' +
+    '#esp-znacky .zn-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#esp-znacky .zn-kick{color:#C46F00;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}' +
+    '#esp-znacky .zn-top a{color:#8A4B08!important;font-weight:800;font-size:14px;text-decoration:none!important}' +
+    '#esp-znacky .zn-r{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}' +
+    '#esp-znacky .zn-r a{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#FFF7E6;border:1px solid #EBDDBF;color:#2E1D0E!important;font-weight:800;font-size:17px;text-decoration:none!important;transition:transform .15s,border-color .15s}' +
+    '#esp-znacky .zn-r a:hover{border-color:#F99502;transform:translateY(-2px)}' +
+    /* pravý panel – karty */
+    '#esp-pravy .eh-k{display:flex;flex-direction:column;gap:8px;border-radius:20px;padding:18px;background:#fff;color:#2E1D0E;border:1px solid #EBDDBF;box-shadow:0 4px 14px rgba(46,29,14,.08)}' +
+    '#esp-pravy .eh-k[hidden]{display:none}#esp-pravy .eh-druha .eh-lab{background:#FDE7BF;color:#8A4B08}' +
+    '.eh-row{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.3;color:#5A4636}.eh-row b{width:34px;height:34px;border-radius:10px;background:#FDE7BF;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.eh-row strong{color:#2E1D0E}' +
+    '.eh-blog{display:block;width:100%;height:110px;object-fit:cover;border-radius:12px}' +
+    '.eh-t2{font-size:16px;font-weight:800;line-height:1.25;color:#2E1D0E!important;text-decoration:none!important}' +
+    '.eh-b2{align-self:flex-start;font-weight:800;font-size:14px;border-radius:12px;padding:8px 14px;background:#FDE7BF;color:#8A4B08!important;text-decoration:none!important}' +
+    /* Trhák dne */
+    '.esp-trhak .eh-lab{justify-self:start}#esp-pravy .esp-trhak{position:relative;overflow:hidden;border:1px solid #F0DDBA;background:radial-gradient(80% 60% at 0% 0%,#FFCFA6 0%,transparent 62%),radial-gradient(70% 55% at 100% 0%,#FFE6A0 0%,transparent 62%),radial-gradient(80% 60% at 90% 100%,#F6DDB0 0%,transparent 60%),#FFF7E6}#esp-pravy .esp-trhak>*:not(.esp-malovky){position:relative;z-index:1}#esp-pravy .esp-trhak .eh-lab{background:#B5371C;color:#fff}' +
+    '.esp-trhak .tr-img{position:relative;display:block;background:rgba(255,255,255,.8);border-radius:12px;padding:8px;text-align:center}.esp-trhak .tr-img img{width:100%;height:150px;object-fit:contain;mix-blend-mode:multiply}' +
+    '.esp-trhak .tr-img b{position:absolute;left:8px;top:8px;background:#B5371C;color:#fff;font-size:16px;font-weight:800;border-radius:10px;padding:4px 9px}' +
+    '.esp-trhak .tr-n{color:#2E1D0E!important;font-weight:700;font-size:14px;line-height:1.3;text-decoration:none!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.esp-trhak .tr-c{display:flex;align-items:baseline;gap:10px}.esp-trhak .tr-c s{color:#8A7360;font-size:14px}.esp-trhak .tr-c strong{color:#B5371C;font-size:24px;font-weight:800}' +
+    '.esp-trhak .tr-sk{color:#4A5E1A;font-weight:700;font-size:13px}.esp-trhak .tr-cas{font-size:13px;color:#5A4636}.esp-trhak .tr-cas b{font-variant-numeric:tabular-nums;color:#2E1D0E}' +
+    '.esp-trhak form{margin:0}.esp-trhak button{width:100%;border:0;border-radius:12px;background:#4A7A12;color:#fff;font-weight:800;font-size:15px;padding:10px;cursor:pointer;font-family:inherit}.esp-trhak button:hover{background:#3E6A0C}' +
+    /* pod 1500 px: jen Trhák dne jako široká karta pod vyhledávačem (Proč u nás a Z blogu už na stránce jsou – pruh výhod a box Blog vlevo) */
+    'html:not(.esp-siroky) #esp-pravy{display:block;margin:18px 0 0}html:not(.esp-siroky) #esp-pravy .eh-druha{display:none}' +
+    'html:not(.esp-siroky) #esp-pravy .esp-trhak:not([hidden]){display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:22px;row-gap:6px;align-items:center;padding:18px 22px}' +
+    'html:not(.esp-siroky) .esp-trhak .tr-img{grid-column:1;grid-row:1/span 7}html:not(.esp-siroky) .esp-trhak>*:not(.tr-img):not(.esp-malovky){grid-column:2}' +
+    'html:not(.esp-siroky) .esp-trhak .tr-n{font-size:17px}html:not(.esp-siroky) .esp-trhak .tr-c strong{font-size:28px}html:not(.esp-siroky) .esp-trhak form{max-width:280px}' +
+    /* od 1500 px: web široký 1580 px, panel 260 px vpravo (jako levé menu) */
+    'html.esp-siroky .esp-w1580{max-width:1580px!important}' +
+    'html.esp-siroky .layout-type-homepage .main-grid{max-width:1580px!important;grid-template-columns:310px minmax(0,1fr) 290px!important}' +
+    'html.esp-siroky #id-content-wrapper-left{grid-column:1!important}html.esp-siroky #id-content-wrapper-center{grid-column:2!important;min-width:0}' +
+    'html.esp-siroky #id-content-wrapper-right{display:block!important;grid-column:3!important;grid-row:3!important;align-self:start;padding-left:24px}html.esp-siroky #id-content-right{display:block!important}' +
+    'html.esp-siroky #id-content-center{width:auto!important}' +
+    'html.esp-siroky #esp-pravy{display:flex;flex-direction:column;gap:16px}' +
+    /* mobil a tablet */
+    '@media (max-width:820px){#esp-hero{grid-template-columns:1fr}}' +
+    '@media (max-width:700px){#esp-znacky .zn-r{grid-template-columns:repeat(3,1fr)}#esp-znacky .zn-kick,#esp-znacky .zn-top a{white-space:nowrap}#esp-znacky .zn-top a{font-size:13px}#esp-hero #id-main-slider{padding:8px}}' +
+    '@media (max-width:560px){html:not(.esp-siroky) #esp-pravy .esp-trhak:not([hidden]){grid-template-columns:120px minmax(0,1fr);column-gap:14px;padding:16px}html:not(.esp-siroky) .esp-trhak .tr-img img{height:110px}' +
+      'html:not(.esp-siroky) .esp-trhak .tr-n{font-size:14px}html:not(.esp-siroky) .esp-trhak .tr-c strong{font-size:22px}html:not(.esp-siroky) .esp-trhak form{grid-column:1/-1!important;max-width:none}.eh-tipy .eh-t{font-size:22px}}';
+  var st = document.createElement('style'); st.id = 'esp-uvod-css'; st.textContent = css; document.head.appendChild(st);
+})();
