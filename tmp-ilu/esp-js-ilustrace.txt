@@ -3,7 +3,9 @@
    Datum: 22. 12. 2026
    Načítá: měřicí kód ESP_ZAVADEC (řádek ['ilustrace', true]). Po úpravě zvýšit V.
    Jak to funguje:
-   - Prázdný obrázek šablony se pozná podle názvu souboru dummy-image.
+   - Produkt bez fotky má obrázek šablony (dummy-image) nebo náš obrázek „Fotografii připravujeme“
+     (espotrebak-bez-fotky, vkládá ho esp-js-varianty.txt). Obojí se nahradí ilustrací.
+   - Když se typ zboží nepozná, zůstane „Fotografii připravujeme“.
    - Mění se jen zobrazení v prohlížeči. Produkt, feed ani vyhledávač náplní se nemění.
    - Jakmile produkt dostane skutečnou fotku, ilustrace sama zmizí.
    - Obrázky: /fotky22220/ilustrace/esp-ilustrace-<typ>.webp */
@@ -37,7 +39,7 @@
     toner: 'toner', inkoust: 'inkoustová cartridge', lahvicka: 'inkoust v lahvičce', servis: 'náhradní díl tiskárny', ttr: 'TTR páska',
     barvici: 'barvicí páska', etikety: 'etikety', 'tiskarna-stitku': 'tiskárna štítků', kotoucek: 'pokladní kotouček', papir: 'papír',
     'baterie-nb': 'baterie do notebooku', 'baterie-ups': 'akumulátor', baterie: 'baterie', sit: 'síťový prvek', media: 'média',
-    kancelar: 'kancelářské potřeby', obecny: 'zboží'
+    kancelar: 'kancelářské potřeby'
   };
 
   /* Odstranění diakritiky (rozsah kombinačních znaků bez zpětných lomítek) */
@@ -50,15 +52,21 @@
   function typ(nazev) {
     var n = bez(nazev);
     for (var i = 0; i < PRAVIDLA.length; i++) if (PRAVIDLA[i][1].test(n)) return PRAVIDLA[i][0];
-    return 'obecny';
+    return '';
+  }
+
+  function bezFotky(img) {
+    var s = img.getAttribute('src') || '';
+    return s.indexOf('dummy-image') >= 0 || s.indexOf('espotrebak-bez-fotky') >= 0;
   }
 
   function vymen(img) {
-    if ((img.getAttribute('src') || '').indexOf('dummy-image') < 0) return;
+    if (!bezFotky(img)) return;
     /* Název: alt obrázku, jinak odkaz kolem něj, jinak nadpis detailu */
     var a = img.closest('a[title]'), h = img.closest('[data-selector="detail-gallery"]') ? document.querySelector('h1') : null;
     var nazev = img.getAttribute('alt') || (a && a.title) || (h && h.textContent) || '';
     var t = typ(nazev);
+    if (!t) return;
     img.removeAttribute('srcset');
     img.setAttribute('src', CESTA + 'esp-ilustrace-' + t + '.webp');
     img.setAttribute('alt', 'Ilustrační obrázek (' + POPIS[t] + '): ' + nazev);
@@ -71,7 +79,7 @@
   function projdi(k) {
     if (k.nodeType !== 1) return;
     if (k.tagName === 'IMG') vymen(k);
-    else k.querySelectorAll('img[src*="dummy-image"]').forEach(vymen);
+    else k.querySelectorAll('img[src*="dummy-image"], img[src*="espotrebak-bez-fotky"]').forEach(vymen);
   }
 
   projdi(document.documentElement);
