@@ -5,6 +5,13 @@
    22. 12. 2026 – stálé pořadí barev a variant (zvolená barva už neskáče na začátek), nabídka si během prohlížení pamatuje už viděné varianty;
    barvy jako vzorník (kulaté vzorky s názvem), delší výběr se sbalí a otevře tlačítkem „Zobrazit dalších N“
    Načítá: měřicí kód ESP_ZAVADEC (Patička). Úpravy dělej v tomto souboru a zvyš verzi V v zavaděči. */
+/* Fotka produktu jede s posunem (22. 12. 2026): na počítači (šířka od 992 px, výška od 640 px) zůstává fotka vedle výběru barev.
+   Při otevřeném zvětšení fotky se to vypne, jinak by okno zůstalo pod šedou vrstvou. */
+(function () {
+  var s = document.createElement('style'); s.id = 'esp-fotka-css';
+  s.textContent = '@media (min-width:992px) and (min-height:640px){.detail div:has(> [data-selector="detail-gallery"]):not(:has(.modal.show,.modal[style*="block"])){position:sticky;top:16px;align-self:flex-start}}';
+  document.head.appendChild(s);
+})();
 (function(){var s=document.createElement("style");s.id="esp-podobne-css";s.textContent="/* Podobné produkty – kompaktní karty (15. 11. 2026) */\n.c160 .c162{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}\n.c160 .c162>.product{display:flex!important;flex-direction:column!important;width:auto!important;max-width:none!important;margin:0!important;padding:10px!important;border:1px solid var(--line,#EBDDBF);border-radius:14px;background:#fff;box-sizing:border-box}\n.c160 .c162>.product .c309{width:100%!important;max-width:none!important;margin:0 0 6px!important}\n.c160 .c162>.product .c312{display:block!important;width:auto!important;padding:0!important}\n.c160 .c162>.product .c2224,.c160 .c162>.product .product__rating,.c160 .c162>.product .c321,.c160 .c162>.product .esp-cmp-wrap,.c160 .c162>.product .c1290,.c160 .c162>.product .c316.variant,.c160 .c162>.product .esp-ppp{display:none!important}\n.c160 .c162>.product .c313{display:flex!important;flex-direction:column!important;gap:4px}\n.c160 .c162>.product .c314{display:-webkit-box!important;width:auto!important;order:1;font-size:13px;line-height:1.3;margin:0 0 4px;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n.c160 .c162>.product .c316:not(.variant){display:block!important;order:2;font-size:14px;font-weight:700;margin:0}\n.c160 .c162>.product .c320{order:3;font-size:12px}\n@media (max-width:767px){.c160 .c162{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}.c160 .c162>.product{flex:0 0 44%!important;scroll-snap-align:start}}\n";(document.head||document.documentElement).appendChild(s);})();
 ;
 
