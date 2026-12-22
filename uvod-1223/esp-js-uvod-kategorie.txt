@@ -1,0 +1,78 @@
+/* Účel: ESP_UVOD_KATEGORIE – hlavní stránka: dlaždice „Nakupujte podle kategorií“ a kratší výpis produktů
+         - 10 dlaždic s fotkou hned pod vyhledávačem náplní
+         - výpis „Z naší nabídky“: první záložka Akce, v každé záložce nejvýš 6 produktů skladem a s fotkou
+         - tlačítko Všechny tipy a akce, na mobilu kratší text tlačítka Do košíku
+   Web: espotrebak.cz (Eshop-rychle, šablona New York 2.287), jen hlavní stránka
+   Datum: 23. 12. 2026
+   Nasazení: Správce souborů → /fotky22220/esp-js-uvod-kategorie.txt, fotky /fotky22220/esp-kat-*.webp
+             ESP_ZAVADEC: řádek ['uvod-kategorie', home] hned za 'uvod-herni' a zvýšit V. Vrácení = odebrat řádek.
+   Vzhled: Vlastní CSS, blok HLAVNÍ STRÁNKA – KATEGORIE A VÝPIS.
+   Bez zpětných lomítek. */
+(function () {
+  'use strict';
+  var tiles = document.getElementById('esp-tiles'), hero = document.getElementById('esp-hero');
+  var kam = tiles || hero;
+  if (!kam || document.getElementById('esp-kat')) return;
+
+  /* ---------- 1) dlaždice: [název, kratší název pro mobil, adresa, soubor fotky] ---------- */
+  var K = [
+    ['Tonery a cartridge', '', 'tonery-cartridge', 'tonery'],
+    ['Papíry a etikety', '', 'papiry-fotopapiry-rolky-kotoucky', 'papiry'],
+    ['Tiskárny', '', 'tiskarny', 'tiskarny'],
+    ['Filamenty pro 3D tisk', '', 'filamenty', 'filamenty'],
+    ['Počítače a příslušenství', 'Počítače', 'pc-a-nb-prislusenstvi', 'pocitace'],
+    ['Mobil a tablet', '', 'doplnky-pro-nb-pc-tablet', 'mobil'],
+    ['Kabely a redukce', '', 'kabely-redukce', 'kabely'],
+    ['Kancelář', '', 'pro-sklad', 'kancelar'],
+    ['Dílna a zahrada', '', 'dilna-a-zahrada', 'dilna'],
+    ['Domácnost', '', 'domacnost-a-elektro', 'domacnost']
+  ];
+  var s = document.createElement('section'); s.id = 'esp-kat';
+  s.setAttribute('aria-labelledby', 'esp-kat-h');
+  s.innerHTML = '<h2 id="esp-kat-h">Nakupujte podle kategorií</h2><ul>' + K.map(function (k) {
+    var t = k[1] ? '<span class="k-d">' + k[0] + '</span><span class="k-m">' + k[1] + '</span>' : k[0];
+    return '<li><a href="/' + k[2] + '"><span class="k-f"><img src="/fotky22220/esp-kat-' + k[3] + '.webp" alt="" width="240" height="240" decoding="async"></span><span class="k-t">' + t + '</span></a></li>';
+  }).join('') + '</ul>';
+  kam.parentNode.insertBefore(s, kam.nextSibling);
+
+  /* ---------- 2) výpis produktů ---------- */
+  var MAX = 6, MIN = 3;   /* nejvýš kusů v záložce; záložka s méně než MIN produkty se nezobrazí */
+  var box = document.getElementById('id-home-product-box__content');
+  var zal = document.getElementById('id-home-product-box__order-list');
+  if (!box || !zal) return;
+  var karty = [].slice.call(box.querySelectorAll('[data-group]')), pocet = {};
+  karty.forEach(function (g) {
+    var sk = g.querySelector('.in-stock'), im = g.querySelector('img');
+    var src = im ? (im.getAttribute('data-src') || im.getAttribute('src') || '') : '';
+    var ok = !!sk && !!src && !/ilustrace|bez-fotky/.test(src);
+    var k = g.getAttribute('data-group'); pocet[k] = pocet[k] || 0;
+    if (ok && pocet[k] < MAX) pocet[k]++; else g.classList.add('esp-ven');
+  });
+  /* pojistka: kdyby šablona změnila označení skladu, nic neskrývat */
+  if (!pocet.ico_act && !pocet.ico_new) { karty.forEach(function (g) { g.classList.remove('esp-ven'); }); return; }
+  [].forEach.call(zal.children, function (li) {
+    var k = li.getAttribute('data-tag');
+    if (k && (pocet[k] || 0) < MIN) li.classList.add('esp-ven');
+  });
+
+  /* kratší text tlačítka, ať se na mobilu vejde do poloviční karty */
+  if (window.matchMedia('(max-width:767px)').matches) [].forEach.call(box.querySelectorAll('form button[type=submit]'), function (b) { b.textContent = 'Do košíku'; });
+
+  /* záložka Akce jako první a rovnou otevřená (šablona napojí klikání až po načtení, proto opakovat) */
+  var akce = zal.querySelector('[data-tag="ico_act"][data-selector="item"]');
+  if (akce && pocet.ico_act >= MIN) {
+    zal.insertBefore(akce, zal.firstChild);
+    var sam = true;   /* jakmile si zákazník vybere záložku sám, už ji nepřepínat */
+    zal.addEventListener('click', function (e) { if (e.isTrusted) sam = false; }, true);
+    (function otevri(n) {
+      if (!sam || akce.classList.contains('active') || n > 40) return;
+      akce.click();
+      setTimeout(function () { otevri(n + 1); }, 150);
+    })(0);
+  }
+
+  /* odkaz na všechny akce pod výpisem */
+  var v = document.createElement('div'); v.id = 'esp-vic';
+  v.innerHTML = '<a href="/tipy-a-akce">Všechny tipy a akce →</a>';
+  box.parentNode.insertBefore(v, box.nextSibling);
+})();

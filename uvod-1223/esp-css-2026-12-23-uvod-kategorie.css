@@ -1,0 +1,62 @@
+/* ===== HLAVNÍ STRÁNKA – KATEGORIE A VÝPIS =====
+   Účel: dlaždice kategorií, kratší výpis produktů, na mobilu dvě karty vedle sebe a banner 4:3
+   Web: espotrebak.cz (Eshop-rychle, šablona New York) · Datum: 23. 12. 2026
+   Kam: Vlastní CSS, úplně na konec (za blok ÚVOD BEZ POSKAKOVÁNÍ). Patří k esp-js-uvod-kategorie.txt.
+   --kat = místo pro dlaždice (výška + mezera), aby stránka při načítání neposkočila. */
+body.page-route-homepage{--kat:478px}
+@media (min-width:768px){body.page-route-homepage{--kat:466px}}
+body.page-route-homepage #id-content-center>#id-main-slider{margin-bottom:calc(var(--rez-a) + var(--rez-v) + var(--rez-b) + var(--kat))}
+body.page-route-homepage #id-content-center:has(>#esp-tiles)>#id-main-slider{margin-bottom:var(--rez-a)}
+body.page-route-homepage #id-content-center:not(:has(>#esp-hero))>#esp-tiles{margin-bottom:calc(var(--rez-b) + var(--kat))}
+
+/* banner: bez šipek přes text (přepíná se tlačítky pod ním), na telefonu vlastní obrázek 4:3 */
+body.page-route-homepage #id-main-slider :is(.swiper-button-prev,.swiper-button-next){display:none!important}
+@media (max-width:575.98px){body.page-route-homepage #id-main-slider .swiper-container{aspect-ratio:4/3}}
+
+/* dlaždice kategorií */
+#esp-kat{box-sizing:border-box;margin:18px 0 0;padding:20px;background:#fff;border:1px solid #EBDDBF;border-radius:20px;box-shadow:0 4px 14px rgba(46,29,14,.06)}
+#esp-kat h2{margin:0 0 14px;padding:0;font-size:22px;line-height:28px;font-weight:800;color:#2E1D0E;text-align:left}
+#esp-kat ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#esp-kat li{margin:0;padding:0}
+#esp-kat a{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;height:174px;padding:10px;border-radius:12px;background:#FBF1DE;color:#2E1D0E!important;text-decoration:none!important;text-align:center;transition:transform .15s,background .15s}
+#esp-kat a:hover{background:#FDE7BF;transform:translateY(-2px)}
+#esp-kat a:focus-visible{outline:3px solid #F99502;outline-offset:2px}
+#esp-kat .k-f{flex:0 0 104px;width:100%;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+#esp-kat img{width:auto;height:92px;max-width:92%;object-fit:contain}
+#esp-kat .k-t{flex:1;display:flex;align-items:center;font-weight:700;font-size:15px;line-height:1.25;color:#2E1D0E}
+#esp-kat .k-m{display:none}
+@media (max-width:1289px){#esp-kat .k-t{font-size:14px}}
+@media (max-width:767px){
+  #esp-kat{padding:16px}
+  #esp-kat h2{font-size:20px;line-height:26px;margin-bottom:12px}
+  #esp-kat ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #esp-kat a{flex-direction:row;height:72px;padding:8px;gap:10px;text-align:left}
+  #esp-kat .k-f{flex:0 0 56px;height:56px}
+  #esp-kat img{height:48px}
+  #esp-kat .k-d{display:none}#esp-kat .k-m{display:inline}
+}
+
+/* výpis: skryté kusy a záložky, tlačítko pod výpisem */
+body.page-route-homepage :is(#id-home-product-box__content,#id-home-product-box__order-list)>.esp-ven{display:none!important}
+#esp-vic{display:flex;justify-content:center;margin-top:20px}
+#esp-vic a{padding:12px 24px;border-radius:12px;background:#F99502;color:#2E1D0E!important;font-weight:800;text-decoration:none!important}
+#esp-vic a:hover{background:#E08700}
+
+/* neopakovat: Novinky vlevo (zůstávají dole) a pás Nabízíme (nahradily ho dlaždice) */
+body.page-route-homepage :is(#id-news-box,.esp-above .esp-strip){display:none!important}
+
+/* výpis na mobilu: dvě karty vedle sebe, bez volby počtu kusů */
+@media (max-width:767px){
+  body.page-route-homepage #id-home-product-box__content{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  body.page-route-homepage #id-home-product-box__content>[data-group]{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important}
+  body.page-route-homepage #id-home-product-box__content .product{box-sizing:border-box;width:100%!important;height:100%;margin:0!important;padding:8px!important}
+  body.page-route-homepage #id-home-product-box__content .c309{height:132px!important;min-height:0!important}
+  body.page-route-homepage #id-home-product-box__content .c309 img{height:124px!important;width:100%!important;object-fit:contain}
+  body.page-route-homepage #id-home-product-box__content .c313{display:block!important}
+  body.page-route-homepage #id-home-product-box__content .c315{font-size:13px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.9em}
+  body.page-route-homepage #id-home-product-box__content :is(.c327,.c2224,.product__rating.empty,.esp-cmp-wrap,.c1291>li+li){display:none!important}
+  body.page-route-homepage #id-home-product-box__content .c320{position:static!important;font-size:12px}
+  body.page-route-homepage #id-home-product-box__content .c1550{white-space:nowrap;font-size:12px}
+  body.page-route-homepage #id-home-product-box__content :is(.c326,.c331,.c332){width:100%!important;margin-left:0!important;margin-right:0!important}
+}
+/* ===== konec: HLAVNÍ STRÁNKA – KATEGORIE A VÝPIS ===== */
