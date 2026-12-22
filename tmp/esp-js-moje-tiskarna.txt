@@ -73,7 +73,7 @@ var css='.esp-ppp{margin:2px 0 6px;font-size:13px;font-weight:600;color:var(--ac
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 /* ---------- automaticke stitky: sleva v % a doprava zdarma (22. 12. 2026) ---------- */
 var LIMIT=5000; /* doprava zdarma od této ceny bez DPH – při změně podmínek dopravy upravit i tady */
-function num(t){return parseInt(String(t||'').replace(/[^0-9]/g,''),10)||0}
+function num(t){return parseFloat(String(t||'').replace(/[^0-9,]/g,'').replace(',','.'))||0} /* zvládne i haléře 12,50 */
 /* najde částku podle popisku (Cena před slevou, Ušetříte, bez DPH) */
 function byLabel(root,label){
   var els=qa('*',root);
