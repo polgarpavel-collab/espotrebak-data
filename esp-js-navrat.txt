@@ -53,6 +53,13 @@
     pis(KLIC + '_zpet', { u: location.href, c: Date.now() });
   }, true);
 
+  /* šablona někdy zapíše do historie dvakrát stejnou adresu a jedno Zpět pak nic neudělá – druhý zápis jen přepsat */
+  var push = history.pushState;
+  history.pushState = function (st, ti, u) {
+    if (u != null && new URL(u, location.href).href === location.href) return history.replaceState(st, ti, u);
+    return push.apply(history, arguments);
+  };
+
   /* ---------- 2) obnovení po návratu ---------- */
   var obnovuji = false, zasah = false;
   function najdiStav() {
@@ -88,8 +95,8 @@
   function hotovo() {
     C.style.visibility = ''; C.style.minHeight = '';
     posun(s);
-    [150, 500, 1200].forEach(function (ms) { setTimeout(function () { posun(s); }, ms); });
-    setTimeout(function () { obnovuji = false; try { history.scrollRestoration = 'auto'; } catch (e) {} uloz(); }, 1300);
+    [150, 500, 1200, 2400].forEach(function (ms) { setTimeout(function () { posun(s); }, ms); });
+    setTimeout(function () { obnovuji = false; try { history.scrollRestoration = 'auto'; } catch (e) {} uloz(); }, 2500);
   }
   if (!ceka.length) { hotovo(); return; }
 
