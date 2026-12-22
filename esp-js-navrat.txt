@@ -3,17 +3,20 @@
    Web: espotrebak.cz (Eshop-rychle, šablona New York)
    Datum: 22. 12. 2026
    Načítá: měřicí kód ESP_ZAVADEC (Patička), položka ['navrat', 1]. Po změně souboru zvyš verzi V v zavaděči.
-   Jak to funguje: adresa ?page=3 vrátí ze serveru jen třetí stranu. Skript si proto ke každému kroku
-   historie uloží první načtenou stranu a produkt na obrazovce. Po návratu chybějící strany dočte a posune se.
+   Jak to funguje: adresa ?page=3 vrátí ze serveru jen třetí stranu. Skript si proto ke každé adrese
+   výpisu uloží první načtenou stranu a produkt na obrazovce. Po návratu chybějící strany dočte a posune se.
+   Ukládá se do sessionStorage (jen v dané kartě prohlížeče), history.state šablona při načtení přepisuje.
    Bez zpětných lomítek. Funguje jen tam, kde je výpis produktů (#id-pagination__content). */
 (function () {
   'use strict';
   var C = document.getElementById('id-pagination__content');
-  if (!C || !window.fetch || !history.replaceState || window.ESP_NAVRAT) return;
+  if (!C || !window.fetch || window.ESP_NAVRAT) return;
   window.ESP_NAVRAT = 1;
 
   var MAX = 8;             /* nejvíc stran, které se po návratu dočtou */
-  var KLIC = 'esp_navrat'; /* sessionStorage: krátká zpráva pro znovunačtení po kroku Zpět */
+  var KLIC = 'esp_navrat'; /* sessionStorage: uložená místa [{u: adresa, …}], nejnovější první */
+  function cti(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }
+  function pis(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   function strana() { return Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1); }
   function karty() { return [].slice.call(C.children).filter(function (e) { return e.hasAttribute('data-id'); }); }
@@ -22,9 +25,9 @@
   var prvni = strana();    /* první strana, která je ve výpisu vidět */
   var znam = prvniId();    /* podle prvního produktu poznáme, jestli se výpis jen prodloužil, nebo vyměnil */
 
-  /* ---------- 1) průběžné ukládání k aktuálnímu kroku historie ---------- */
+  /* ---------- 1) průběžné ukládání k aktuální adrese ---------- */
   function uloz(karta) {
-    if (obnovuji) return;
+    if (obnovuji || odchod) return;
     var id = prvniId();
     if (id !== znam) { prvni = strana(); znam = id; }
     if (!karta) {          /* bez kliknutí: produkt nejblíž hornímu okraji obrazovky */
@@ -32,33 +35,32 @@
       for (var i = 0; i < k.length; i++) { if (k[i].getBoundingClientRect().bottom > 120) { karta = k[i]; break; } }
       if (karta && karta.getBoundingClientRect().top > window.innerHeight) karta = null;   /* zákazník je nad výpisem */
     }
-    var s = {}, st = history.state;
-    if (st && typeof st === 'object') for (var x in st) s[x] = st[x];
-    s.esp = { p: prvni, y: Math.round(window.pageYOffset), id: karta ? karta.getAttribute('data-id') : '', t: karta ? Math.round(karta.getBoundingClientRect().top) : 0 };
-    try { history.replaceState(s, ''); } catch (e) {}
+    var m = (cti(KLIC) || []).filter(function (z) { return z.u !== location.href; });
+    m.unshift({ u: location.href, p: prvni, y: Math.round(window.pageYOffset), id: karta ? karta.getAttribute('data-id') : '', t: karta ? Math.round(karta.getBoundingClientRect().top) : 0 });
+    pis(KLIC, m.slice(0, 30));
   }
-  var casovac;
+  var casovac, odchod = false;
   window.addEventListener('scroll', function () { clearTimeout(casovac); casovac = setTimeout(function () { uloz(); }, 350); }, { passive: true });
   document.addEventListener('click', function (e) {
     var k = e.target.closest && e.target.closest('[data-selector="product"]');
     clearTimeout(casovac); uloz(k && C.contains(k) ? k : null);
   }, true);
 
-  /* šablona po kroku Zpět stránku načte celou znovu – předat jí uložené místo */
+  /* šablona po kroku Zpět stránku načte celou znovu – nechat vzkaz, že jde o návrat, a dál už neukládat */
   window.addEventListener('popstate', function (e) {
-    clearTimeout(casovac);
-    if (e.state && e.state.esp) try { sessionStorage.setItem(KLIC, JSON.stringify({ u: location.href, c: Date.now(), s: e.state.esp })); } catch (x) {}
+    if (!e.state) return;                      /* jen kotva na stránce (#…) */
+    clearTimeout(casovac); odchod = true; setTimeout(function () { odchod = false; }, 4000);
+    pis(KLIC + '_zpet', { u: location.href, c: Date.now() });
   }, true);
 
   /* ---------- 2) obnovení po návratu ---------- */
   var obnovuji = false, zasah = false;
   function najdiStav() {
-    var z = null;
-    try { z = JSON.parse(sessionStorage.getItem(KLIC)); sessionStorage.removeItem(KLIC); } catch (e) {}
-    if (z && z.u === location.href && Date.now() - z.c < 15000) return z.s;
-    var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (n && n.type !== 'navigate' && history.state && history.state.esp) return history.state.esp;
-    return null;
+    var z = cti(KLIC + '_zpet'), n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    try { sessionStorage.removeItem(KLIC + '_zpet'); } catch (e) {}
+    var navrat = (z && z.u === location.href && Date.now() - z.c < 15000) || (n && n.type !== 'navigate');
+    if (!navrat) return null;
+    return (cti(KLIC) || []).filter(function (x) { return x.u === location.href; })[0] || null;
   }
   function posun(s) {
     if (zasah) return;
