@@ -1,0 +1,88 @@
+/* Účel: ESP_ILUSTRACE – u produktů bez fotky ukáže místo prázdného obrázku šablony naši ilustraci podle typu zboží
+   Web: espotrebak.cz (Eshop-rychle, šablona New York), všechny stránky kromě administrace
+   Datum: 22. 12. 2026
+   Načítá: měřicí kód ESP_ZAVADEC (řádek ['ilustrace', true]). Po úpravě zvýšit V.
+   Jak to funguje:
+   - Prázdný obrázek šablony se pozná podle názvu souboru dummy-image.
+   - Mění se jen zobrazení v prohlížeči. Produkt, feed ani vyhledávač náplní se nemění.
+   - Jakmile produkt dostane skutečnou fotku, ilustrace sama zmizí.
+   - Obrázky: /fotky22220/ilustrace/esp-ilustrace-<typ>.webp */
+(function () {
+  'use strict';
+  if (window.ESP_ILUSTRACE) return;
+  window.ESP_ILUSTRACE = 1;
+  var CESTA = window.ESP_ILUSTRACE_CESTA || '/fotky22220/ilustrace/';
+
+  /* Pravidla podle názvu produktu (malá písmena bez diakritiky). Platí první shoda, pořadí je důležité. */
+  var PRAVIDLA = [
+    ['baterie-ups', /\bagm\b|vrla|lifepo4|baterie.*ups/],
+    ['kancelar', /^sesivac/],
+    ['servis', /staple|sponk|\bvalec\b|zapekac|fuser|transfer|prenosov|maintenance|udrzb|odpadni|waste|tiskova hlava|developer|drum|\broller|podavac/],
+    ['lahvicka', /\bink\b.*\d+ ?ml.*(lahv|bottle)|inkoust.*lahv/],
+    ['toner', /\btoner/],
+    ['inkoust', /\bink\b|inkoust|cartridge/],
+    ['ttr', /\bttr\b|termotransfer/],
+    ['barvici', /barvici pask|paska do tiskarny/],
+    ['etikety', /etiket|samolepici stitk|papirove stitk/],
+    ['tiskarna-stitku', /tiskarna.*stitk|stitkovac/],
+    ['kotoucek', /pokladni kotouc|kotoucek/],
+    ['papir', /fotopapir|kopirovaci papir|papir a4/],
+    ['baterie-nb', /baterie (pro|do) (notebook|hp|dell|lenovo|asus|acer)/],
+    ['baterie', /\bbaterie\b.*(aa|cr\d|lr\d|knoflik|9v)/],
+    ['sit', /\brouter|\bswitch\b|access point/],
+    ['media', /\b(cd-r|dvd|bd-r|blu-ray)/],
+    ['kancelar', /poradac|vazac|vazba|hreben|laminovac|popisovac|zvyraznovac|pastel(ky|ek)|tuzk|tuzek|orezavat|\bpero\b|propisk|grafit hb|sesit|blok |zapisnik|desky s |lepidlo|sesivac|nuzky/]
+  ];
+  var POPIS = {
+    toner: 'toner', inkoust: 'inkoustová cartridge', lahvicka: 'inkoust v lahvičce', servis: 'náhradní díl tiskárny', ttr: 'TTR páska',
+    barvici: 'barvicí páska', etikety: 'etikety', 'tiskarna-stitku': 'tiskárna štítků', kotoucek: 'pokladní kotouček', papir: 'papír',
+    'baterie-nb': 'baterie do notebooku', 'baterie-ups': 'akumulátor', baterie: 'baterie', sit: 'síťový prvek', media: 'média',
+    kancelar: 'kancelářské potřeby', obecny: 'zboží'
+  };
+
+  /* Odstranění diakritiky (rozsah kombinačních znaků bez zpětných lomítek) */
+  function bez(t) {
+    var v = (t || '').toLowerCase().normalize('NFD'), o = '';
+    for (var i = 0; i < v.length; i++) { var k = v.charCodeAt(i); if (k < 768 || k > 879) o += v.charAt(i); }
+    return o;
+  }
+
+  function typ(nazev) {
+    var n = bez(nazev);
+    for (var i = 0; i < PRAVIDLA.length; i++) if (PRAVIDLA[i][1].test(n)) return PRAVIDLA[i][0];
+    return 'obecny';
+  }
+
+  function vymen(img) {
+    if ((img.getAttribute('src') || '').indexOf('dummy-image') < 0) return;
+    /* Název: alt obrázku, jinak odkaz kolem něj, jinak nadpis detailu */
+    var a = img.closest('a[title]'), h = img.closest('[data-selector="detail-gallery"]') ? document.querySelector('h1') : null;
+    var nazev = img.getAttribute('alt') || (a && a.title) || (h && h.textContent) || '';
+    var t = typ(nazev);
+    img.removeAttribute('srcset');
+    img.setAttribute('src', CESTA + 'esp-ilustrace-' + t + '.webp');
+    img.setAttribute('alt', 'Ilustrační obrázek (' + POPIS[t] + '): ' + nazev);
+    /* Šablona má u prázdného obrázku rozměr na šířku, ilustrace je čtverec */
+    img.setAttribute('width', '800');
+    img.setAttribute('height', '800');
+    img.style.objectFit = 'contain';
+  }
+
+  function projdi(k) {
+    if (k.nodeType !== 1) return;
+    if (k.tagName === 'IMG') vymen(k);
+    else k.querySelectorAll('img[src*="dummy-image"]').forEach(vymen);
+  }
+
+  projdi(document.documentElement);
+
+  /* Zboží načtené později (filtry, další stránka, mini košík, zvětšení v galerii) */
+  new MutationObserver(function (zmeny) {
+    zmeny.forEach(function (z) {
+      if (z.type === 'attributes') vymen(z.target);
+      else z.addedNodes.forEach(projdi);
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+
+  window.ESP_ILUSTRACE_TYP = typ; /* jen pro kontrolu pravidel */
+})();
