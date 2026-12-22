@@ -41,9 +41,9 @@ body.page-route-homepage :is(#id-home-product-box__content,#id-home-product-box_
 /* než doběhne skript: z otevřené záložky Novinky jen 6 kusů, ať se obsah pod výpisem neposune */
 body.page-route-homepage #id-home-product-box__content:not(.esp-ok)>:nth-child(n+7 of [data-group="ico_new"]){display:none!important}
 /* místo pro tlačítko pod výpisem a řádek ikon v kartách, které doplní skripty */
-body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:60px!important}
-@media (min-width:768px){body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:218px!important}}
-@media (min-width:1290px){body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:166px!important}}
+body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:101px!important}
+@media (min-width:768px){body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:257px!important}}
+@media (min-width:1290px){body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:206px!important}}
 #esp-vic{display:flex;justify-content:center;margin-top:20px}
 #esp-vic a{padding:12px 24px;border-radius:12px;background:#F99502;color:#2E1D0E!important;font-weight:800;text-decoration:none!important}
 #esp-vic a:hover{background:#E08700}
