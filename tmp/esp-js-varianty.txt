@@ -1,0 +1,808 @@
+/* Účel: SPŘAŽENÉ ZBOŽÍ A VARIANTY (soubor pro zavaděč ESP_ZAVADEC)
+   Web: espotrebak.cz (Eshop-rychle, šablona New York)
+   Datum: 4. 12. 2026 – přesunuto z měřicího kódu b5a93684 beze změny obsahu
+   5. 12. 2026 – výběr variant i pro kancelář (pořadače, desky, zápisníky, sešívačky Berlingo), reproduktory a psací potřeby Berlingo
+   22. 12. 2026 – stálé pořadí barev a variant (zvolená barva už neskáče na začátek), nabídka si během prohlížení pamatuje už viděné varianty;
+   barvy jako vzorník (kulaté vzorky s názvem), delší výběr se sbalí a otevře tlačítkem „Zobrazit dalších N“
+   Načítá: měřicí kód ESP_ZAVADEC (Patička). Úpravy dělej v tomto souboru a zvyš verzi V v zavaděči. */
+(function(){var s=document.createElement("style");s.id="esp-podobne-css";s.textContent="/* Podobné produkty – kompaktní karty (15. 11. 2026) */\n.c160 .c162{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}\n.c160 .c162>.product{display:flex!important;flex-direction:column!important;width:auto!important;max-width:none!important;margin:0!important;padding:10px!important;border:1px solid var(--line,#EBDDBF);border-radius:14px;background:#fff;box-sizing:border-box}\n.c160 .c162>.product .c309{width:100%!important;max-width:none!important;margin:0 0 6px!important}\n.c160 .c162>.product .c312{display:block!important;width:auto!important;padding:0!important}\n.c160 .c162>.product .c2224,.c160 .c162>.product .product__rating,.c160 .c162>.product .c321,.c160 .c162>.product .esp-cmp-wrap,.c160 .c162>.product .c1290,.c160 .c162>.product .c316.variant,.c160 .c162>.product .esp-ppp{display:none!important}\n.c160 .c162>.product .c313{display:flex!important;flex-direction:column!important;gap:4px}\n.c160 .c162>.product .c314{display:-webkit-box!important;width:auto!important;order:1;font-size:13px;line-height:1.3;margin:0 0 4px;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n.c160 .c162>.product .c316:not(.variant){display:block!important;order:2;font-size:14px;font-weight:700;margin:0}\n.c160 .c162>.product .c320{order:3;font-size:12px}\n@media (max-width:767px){.c160 .c162{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}.c160 .c162>.product{flex:0 0 44%!important;scroll-snap-align:start}}\n";(document.head||document.documentElement).appendChild(s);})();
+;
+
+/* eSpotřebák.cz – výběr variant v detailu produktu
+   Načte „Související zboží“ (ostatní varianty řady nastavené v administraci) a do bílého boxu s cenou vloží výběr:
+   - FILAMENTY: řádek „Barva:“, nadpis „Další barvy“,
+   - TONERY / INKOUSTY: řádky „Barva:“, „Kapacita:“ (Standard / XL / XXL) a „Provedení:“
+     (originál ⇄ kompatibilní náplň stejné barvy, s úsporou v %), nadpis „Další barvy a kapacity“.
+   Na všech stránkách navíc z popisků odstraní CSS kód převzatý z importu (.popisTempH {…})
+   a u produktů bez fotky nahradí obrázek šablony vlastním (/fotky22220/espotrebak-bez-fotky.png).
+   Měřicí kódy → „SPŘAŽENÉ ZBOŽÍ A VARIANTY“, pozice Patička. */
+(function () {
+  /* ---------- společné ---------- */
+  function relItems(rel, fn) {
+    var items = [];
+    rel.querySelectorAll('.c315').forEach(function (t) {
+      var a = t.closest('a'); if (!a) return;
+      var card = t; for (var i = 0; i < 7 && card && !card.querySelector('.c317'); i++) card = card.parentElement;
+      var it = fn(t.textContent.trim());
+      if (!it) return;
+      it.name = t.textContent.trim();
+      it.href = a.getAttribute('href');
+      it.stock = !!(card && card.querySelector('.in-stock'));
+      it.price = card ? priceOf(card.querySelectorAll('.c317')) : 0;
+      items.push(it);
+    });
+    return items;
+  }
+  function priceOf(nodes) {
+    var p = 0;
+    [].forEach.call(nodes, function (n) {
+      var v = parseFloat(n.textContent.replace(/[^\d,]/g, '').replace(',', '.'));
+      if (v && (!p || v < p)) p = v;
+    });
+    return p;
+  }
+  /* ---------- stálé pořadí (22. 12. 2026) ---------- */
+  function cesta(h) { try { return new URL(h, location.href).pathname.replace(/[/]+$/, ''); } catch (e) { return String(h || ''); } }
+  function abc(a, b) { return String(a).localeCompare(String(b), 'cs', { sensitivity: 'base', numeric: true }); }
+  /* Související zboží se u jednotlivých barev trochu liší. Aby se nabídka po kliknutí neměnila,
+     doplní se varianty, které zákazník viděl u předchozí barvy téhož zboží (jen v tomto okně, max. 30 minut). */
+  var PAMET = 'esp_var_pamet';
+  function doplnPamet(items, typ, jmeno, fn) {
+    var ja = cesta(location.href), mam = {}, st = null;
+    items = items.filter(function (it) { var c = cesta(it.href); if (c === ja || mam[c]) return false; mam[c] = 1; return true; });
+    try { st = JSON.parse(sessionStorage.getItem(PAMET) || 'null'); } catch (e) {}
+    if (st && st.typ === typ && Date.now() - st.cas < 18e5 && st.l.some(function (x) { return cesta(x.h) === ja; })) {
+      st.l.forEach(function (x) {
+        var c = cesta(x.h); if (c === ja || mam[c] || items.length >= 40) return;
+        var it = fn(x.n); if (!it) return;
+        mam[c] = 1; it.name = x.n; it.href = x.h; it.stock = x.s; it.price = x.p; items.push(it);
+      });
+    }
+    var box = document.querySelector('#detail .c754');
+    var l = items.map(function (it) { return { n: it.name, h: it.href, s: it.stock, p: it.price }; });
+    l.push({ n: jmeno, h: location.pathname, s: !!(box && box.querySelector('.in-stock')), p: 0 });
+    try { sessionStorage.setItem(PAMET, JSON.stringify({ typ: typ, cas: Date.now(), l: l })); } catch (e) {}
+    return items;
+  }
+  function dotHtml(sw) {
+    if (sw === 'transparent') return '<span class="esp-dot esp-dot--clear"></span>';
+    return '<span class="esp-dot"' + (sw ? ' style="background:' + sw + '"' : '') + '></span>';
+  }
+  function chip(label, sw, href, cls, title) {
+    var dot = sw === null ? '' : dotHtml(sw);
+    return href
+      ? '<a class="esp-chip ' + (cls || '') + '" href="' + href + '" title="' + title + '">' + dot + label + '</a>'
+      : '<span class="esp-chip ' + (cls || '') + '" title="' + title + '">' + dot + label + '</span>';
+  }
+  function rename(rel, text) {
+    var t = rel.querySelector('.c87');
+    if (t && t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = text + ' ';
+    else if (t) t.innerHTML = t.innerHTML.replace('Související zboží', text);
+    document.querySelectorAll('a[href="#detail-anchor-related"] .c1349').forEach(function (s) { s.textContent = text; });
+  }
+  function insert(box, html) {
+    var wrap = document.createElement('div');
+    wrap.className = 'esp-colors';
+    wrap.innerHTML = html;
+    box.insertBefore(wrap, box.querySelector('.c761') || null);
+    vzornik(wrap);
+  }
+  /* ---------- vzorník barev a sbalení dlouhého výběru (22. 12. 2026) ---------- */
+  var VZ_CSS = '.esp-colors .esp-vz{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 4px!important;margin-top:4px}'
+    + '.esp-colors .esp-vz .esp-chip{display:flex!important;flex-direction:column;align-items:center;gap:7px!important;padding:3px 0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;text-align:center;color:var(--esp-text,#5A4636)!important;overflow-wrap:anywhere;min-width:0}'
+    + '.esp-colors .esp-vz .esp-dot{position:relative;display:grid!important;place-items:center;flex:none;width:38px!important;height:38px!important;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(46,29,14,.2)!important;transition:transform .15s}'
+    + '.esp-colors .esp-vz .esp-dot:not([style]):not(.esp-dot--clear){background:repeating-linear-gradient(45deg,#EBDDBF 0 5px,#FFF7E6 5px 10px)}'
+    + '.esp-colors .esp-vz a.esp-chip:hover .esp-dot{transform:scale(1.08)}'
+    + '.esp-colors .esp-vz .is-current{font-weight:800!important;color:#2E1D0E!important}'
+    + '.esp-colors .esp-vz .is-current .esp-dot{outline:3px solid #F99502;outline-offset:2px}'
+    + '.esp-colors .esp-vz .is-current .esp-dot:after{content:"✓";font-size:19px;font-weight:800;line-height:1;color:#fff}'
+    + '.esp-colors .esp-vz .is-current .esp-dot.je-svetla:after{color:#2E1D0E}'
+    + '.esp-colors .esp-vz .is-out{color:#8A7360!important}.esp-colors .esp-vz .is-out .esp-dot{opacity:.55}'
+    + '.esp-colors .esp-vz .is-out .esp-dot:before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 0 1px #5A4636;transform:rotate(-45deg)}'
+    + '.esp-colors .esp-chip.esp-skryt{display:none!important}'
+    + '.esp-colors .esp-dalsi{display:block;margin:10px 0 4px;padding:8px 14px;border:1px solid #EBDDBF;border-radius:12px;background:#FFF7E6;color:#8A4B08;font:inherit;font-size:13px;font-weight:800;line-height:1.3;cursor:pointer}'
+    + '.esp-colors .esp-dalsi:hover{background:#FDE7BF}.esp-colors .esp-dalsi:focus-visible{outline:2px solid #F99502;outline-offset:2px}'
+    + '@media (max-width:767px){.esp-colors .esp-dalsi{width:100%;padding:11px 14px}}';
+  function jeSvetla(bg) {
+    if (/transparent|^$/.test(bg)) return true;
+    var m = bg.match(/[0-9]+/g);
+    return !!m && m.length < 5 && (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 165;
+  }
+  var ROZBAL = 'esp_var_rozbaleno'; /* zboží, u kterého zákazník výběr rozbalil – po kliknutí na jinou barvu zůstane rozbalený */
+  function vzornik(wrap) {
+    if (!document.getElementById('esp-vzornik-css')) { var s = document.createElement('style'); s.id = 'esp-vzornik-css'; s.textContent = VZ_CSS; document.head.appendChild(s); }
+    [].forEach.call(wrap.querySelectorAll('.esp-colors-list'), function (l) {
+      if (l.getAttribute('data-vz')) return;
+      l.setAttribute('data-vz', '1');
+      var ch = [].slice.call(l.children), barvy = ch.length && ch.every(function (c) { return c.querySelector('.esp-dot'); });
+      if (barvy) {
+        l.classList.add('esp-vz');
+        ch.forEach(function (c) { var d = c.querySelector('.esp-dot'); if (jeSvetla(d.style.backgroundColor)) d.classList.add('je-svetla'); });
+      }
+      /* vzorník: nejvýš 2 řady (na širokém okně 1 řada od 7 vzorků), textové volby nejvýš 10 */
+      var sl = Math.max(3, Math.floor(((l.clientWidth || 300) + 4) / 72)), max = barvy ? (sl >= 7 ? sl : sl * 2) : 10;
+      if (ch.length <= max + 2) return;
+      var ja = cesta(location.href), cesty = ch.map(function (c) { return c.href ? cesta(c.href) : ja; });
+      var rozb = false;
+      try { rozb = JSON.parse(sessionStorage.getItem(ROZBAL) || '[]').indexOf(ja) !== -1; } catch (e) {}
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'esp-dalsi';
+      var kresli = function () {
+        var n = 0;
+        ch.forEach(function (c, i) { var skryt = !rozb && i >= max && !c.classList.contains('is-current'); c.classList.toggle('esp-skryt', skryt); if (skryt) n++; });
+        btn.textContent = rozb ? 'Zobrazit méně ▴' : 'Zobrazit dalších ' + n + ' ▾';
+        btn.setAttribute('aria-expanded', rozb ? 'true' : 'false');
+      };
+      btn.addEventListener('click', function () {
+        rozb = !rozb;
+        try { sessionStorage.setItem(ROZBAL, JSON.stringify(rozb ? cesty : [])); } catch (e) {}
+        kresli();
+      });
+      kresli();
+      l.parentNode.insertBefore(btn, l.nextSibling);
+    });
+  }
+
+  /* ---------- filamenty ---------- */
+  var SW = [
+    /* přesnější odstíny – ve vzorníku musí být barvy od sebe rozeznat */
+    [/^mix barev$/, 'conic-gradient(#1E1E1E 0 20%,#F28A1E 0 40%,#22356F 0 60%,#7AC943 0 80%,#fff 0)'],
+    [/transparent red/, 'rgba(217,58,43,.5)'], [/transparent yellow/, 'rgba(246,208,47,.55)'], [/transparent black/, 'rgba(30,30,30,.5)'], [/yellow-green/, '#B5D334'],
+    [/navy|dark blue/, '#22356F'], [/pacific/, '#2563B0'], [/sky|celestial/, '#6DB7E8'], [/carr?ibb?ean|smurf/, '#2B8FD0'], [/lagoon/, '#1FA3B8'],
+    [/anthracite|dark gr[ea]y|iron gr[ea]y/, '#4A4E52'], [/light gr[ea]y/, '#B9BDC2'],
+    [/(fluo|neon)\w* green/, '#4FE03A'], [/(fluo|neon)\w* yellow/, '#E4F01E'], [/(fluo|neon)\w* orange/, '#FF6A13'],
+    [/forest|bottle|dark green/, '#1F6B3A'], [/lime/, '#8CC63F'], [/mint/, '#8FDCC0'],
+    [/bloody|dark red|ruby|dragon/, '#A3182A'], [/lavender/, '#A08BD0'], [/coral/, '#FF7A5C'], [/bronze/, '#9C6B30'], [/copper/, '#B8643A'],
+    [/silver|aluminium/, '#C9CDD2'],
+    [/transparent|translucent|clear|glassy|průhledn/, 'transparent'],
+    [/natural|ivory|beige|wood ash|lemon cream|desert/, '#E9DCC0'],
+    [/black|černá|charcoal|anthracite|obsidian|ebony/, '#1E1E1E'],
+    [/white|polar|snow|arctic|gypsum/, '#FFFFFF'],
+    [/silver|aluminium|steel|metallic|sterling|moonlit/, '#C9CDD2'],
+    [/grey|gray|basalt|volcano|stone/, '#7D8288'],
+    [/gold|aztec|pearl/, '#D4A93A'],
+    [/copper|bronze|cinnamon|rust/, '#B4683A'],
+    [/brown|chocolate|bison/, '#6B4429'],
+    [/orange|coral|carrot/, '#F28A1E'],
+    [/yellow|bahama|sunlit|sorbet/, '#F6D02F'],
+    [/pink|magenta|panther/, '#E86AA8'],
+    [/violet|violett|purple|lavender|indigo|plasma/, '#7B5CC4'],
+    [/turquoise|lagoon|carribean|caribbean/, '#2BB7B3'],
+    [/blue|navy|pacific|sapphire|celestial|sky|ocean/, '#2E6FD1'],
+    [/khaki|olive|military/, '#7A7A3A'],
+    [/green|lime|forest|tropical|mint|wizard green|bottle|circuit|enchanted/, '#3FA34D'],
+    [/red|ruby|fire|dragon|bloody|traffic red|silky|strawberry/, '#D93A2B']
+  ];
+  function swatch(c) {
+    c = c.toLowerCase();
+    for (var i = 0; i < SW.length; i++) if (SW[i][0].test(c)) return SW[i][1];
+    return '';
+  }
+  function colorOf(name) {
+    var n = name.replace(/,\s*DOPRODEJ\s*$/i, '').replace(/,\s*\d{5}\s*$/, '').trim();
+    if (/,\s*mix\s/i.test(n)) return 'mix barev'; /* balení s více barvami */
+    var last = n.split(',').pop().trim();
+    var m = last.match(/\d+\s?g\s+(.+)$/i);   /* „Premium PLA 1000g lion orange“ */
+    return (m ? m[1] : last).trim();
+  }
+  function filament(rel, h1, box) {
+    var fn = function (n) { return { c: colorOf(n) }; };
+    var items = relItems(rel, fn);
+    if (!items.length) return;
+    var cur = colorOf(h1.textContent);
+    items = doplnPamet(items, 'filament', h1.textContent.trim(), fn);
+    /* zvolená barva zůstává na svém místě v abecedě */
+    items.push({ c: cur, ja: true, href: location.pathname });
+    items.sort(function (a, b) { return abc(a.c, b.c) || abc(cesta(a.href), cesta(b.href)); });
+    var html = '<div class="esp-colors-label">Barva: <strong>' + cur + '</strong></div><div class="esp-colors-list">';
+    items.forEach(function (it) {
+      if (it.ja) { html += chip(cur, swatch(cur), null, 'is-current', 'Zvolená barva'); return; }
+      html += chip(it.c, swatch(it.c), it.href, it.stock ? '' : 'is-out', it.stock ? 'Skladem' : 'Momentálně není skladem');
+    });
+    insert(box, html + '</div>');
+    rename(rel, 'Další barvy');
+  }
+
+  /* ---------- tonery a inkousty ---------- */
+  var TC = [ /* [regex na barvu v názvu, klíč, popisek, swatch] – pořadí = pořadí štítků */
+    [/\(MK\)$/i, 'mk', 'Matte black', '#3A3A3A'],
+    [/^(black|bk|černá)$/i, 'k', 'Černá', '#1E1E1E'],
+    [/^photo black$/i, 'pk', 'Photo black', '#1E1E1E'],
+    [/^matte? black$|^matt black$/i, 'mk', 'Matte black', '#3A3A3A'],
+    [/^(cyan|azurová)$/i, 'c', 'Cyan', '#00A3E0'],
+    [/^(magenta|purpurová)$/i, 'm', 'Magenta', '#D6267E'],
+    [/^(yellow|žlutá)$/i, 'y', 'Yellow', '#F6D02F'],
+    [/^(cmy|colou?r|tri-?colou?r|tricolor|barevná)$/i, 'col', 'Barevná', 'conic-gradient(#00A3E0 0 33%,#D6267E 0 66%,#F6D02F 0)'],
+    [/^light cyan$/i, 'lc', 'Light cyan', '#7FD3F0'],
+    [/^photo cyan$/i, 'pc', 'Photo cyan', '#7FD3F0'],
+    [/^light magenta$/i, 'lm', 'Light magenta', '#F09AC6'],
+    [/^photo magenta$/i, 'pm', 'Photo magenta', '#F09AC6'],
+    [/^photo blue$/i, 'pb', 'Photo blue', '#5B7FD6'],
+    [/^photo gr[ae]y$/i, 'pgy', 'Photo gray', '#9A9EA3'],
+    [/^vivid magenta$/i, 'vm', 'Vivid magenta', '#C2187A'],
+    [/^(vivid light|light vivid) magenta$/i, 'vlm', 'Vivid light magenta', '#F08CC4'],
+    [/^light black$/i, 'lk', 'Light black', '#6B6E72'],
+    [/^light light black$/i, 'llk', 'Light light black', '#A7AAAE'],
+    [/^(dark )?gr[ae]y$/i, 'gy', 'Gray', '#7D8288'],
+    [/^light gr[ae]y$/i, 'lgy', 'Light gray', '#B9BDC2'],
+    [/^red$/i, 'r', 'Red', '#D93A2B'],
+    [/^(blue|chromatic blue)$/i, 'b', 'Blue', '#2E6FD1'],
+    [/^(green|chromatic green)$/i, 'g', 'Green', '#3FA34D'],
+    [/^orange$/i, 'o', 'Orange', '#F28A1E'],
+    [/^violet$/i, 'v', 'Violet', '#7B5CC4'],
+    [/^white$/i, 'w', 'White', '#FFFFFF'],
+    [/^chroma optimi[sz]er$|^gloss optimi[sz]er$/i, 'co', 'Chroma optimizer', 'transparent'],
+    [/^(cmyk|black\/colou?r|multi-?pack)$/i, 'set', 'Sada', 'conic-gradient(#00A3E0 0 25%,#D6267E 0 50%,#F6D02F 0 75%,#1E1E1E 0)']
+  ];
+  function tonerOf(name) {
+    var segs = name.split(',').map(function (s) { return s.trim(); });
+    for (var s = 1; s < segs.length; s++) {
+      for (var i = 0; i < TC.length; i++) if (TC[i][0].test(segs[s])) {
+        var set = TC[i][1] === 'set' || /\d-pack|multipack|sada/i.test(name);
+        var t = set ? TC[TC.length - 1] : TC[i];
+        return { key: t[1], label: t[2], sw: t[3], ord: set ? 99 : i,
+                 xl: set ? 'set' : capOf(name, segs), set: set,
+                 comp: /kompatibiln|repasovan/i.test(name), brand: brandOf(name) };
+      }
+    }
+    if (/pack|black\+colou?r|bk\/cmy|1xblack|\d+\/\d+XL|matte black\//i.test(name)) { var ts = TC[TC.length - 1];
+      return { key: ts[1], label: ts[2], sw: ts[3], ord: 99, xl: 'set', set: true, comp: /kompatibiln|repasovan/i.test(name), brand: brandOf(name) }; }
+    return null;
+  }
+  /* kapacita: 'Standard' | 'XL' | 'XXL' (u HP rozhoduje řada HP 953 / 953XL / 240A / 240X) */
+  function capOf(name, segs) {
+    if (/XXL/.test(name)) return 'XXL';
+    if (/XL/.test(name)) return 'XL';
+    var hp = segs.filter(function (s) { return /^HP \d+[A-Z]?e?$/.test(s); })[0];
+    if (hp) return /\d+X$/.test(hp) ? 'XL' : 'Standard';
+    return /high capacity|\d H\b/i.test(name) ? 'XL' : 'Standard';
+  }
+  var CAPS = ['Standard', 'XL', 'XXL'];
+  var BRANDS = { 'UP': 'UPrint', 'UPRINT': 'UPrint', 'G&G': 'G&G', 'GG': 'G&G', 'KATUN': 'Katun', 'NEUTRE': 'Neutre' };
+  function brandOf(name) {
+    var b = name.split(' ')[0];
+    if (/^(kompatibiln|repasovan|originální)/i.test(b)) return '';
+    return BRANDS[b.toUpperCase()] || b;
+  }
+  function inStockTitle(it) { return it.stock ? 'Skladem' : 'Momentálně není skladem'; }
+  function toner(rel, h1, box) {
+    var cur = tonerOf(h1.textContent);
+    if (!cur) return;
+    var found = relItems(rel, tonerOf);
+    if (!found.length) return;
+    cur.href = null; cur.current = true; cur.name = h1.textContent;
+    cur.price = priceOf(document.querySelectorAll('#detail .c754 .c2009'));
+    /* varianty stejného provedení (originál / kompatibilní) a protějšky druhého provedení */
+    var items = found.filter(function (it) { return it.comp === cur.comp; });
+    var alts = found.filter(function (it) { return it.comp !== cur.comp && it.key === cur.key; });
+    /* další náplně stejného provedení, barvy a kapacity (např. více alternativ G&G / UPrint vedle sebe) */
+    var peers = found.filter(function (it) { return it.comp === cur.comp && it.key === cur.key && it.set === cur.set && it.xl === cur.xl; });
+    var all = [cur].concat(items);
+    var html = '';
+
+    /* řádek Barva: jedna položka na barvu, přednostně ve stejné kapacitě */
+    var byKey = {};
+    all.forEach(function (it) {
+      var have = byKey[it.key];
+      if (!have || it.current || (!have.current && it.xl === cur.xl && have.xl !== cur.xl)) byKey[it.key] = it;
+    });
+    var colors = Object.keys(byKey).map(function (k) { return byKey[k]; }).sort(function (a, b) { return a.ord - b.ord; });
+    var hasCaps = items.some(function (it) { return it.key === cur.key && it.xl !== cur.xl; });
+    if (colors.length < 2 && !hasCaps && !alts.length && !peers.length) return;
+
+    if (colors.length >= 2 || hasCaps) html += '<div class="esp-colors-label">Barva: <strong>' + cur.label + '</strong></div><div class="esp-colors-list">';
+    if (colors.length >= 2 || hasCaps) {
+      colors.forEach(function (it) {
+        html += it.current
+          ? chip(it.label, it.sw, null, 'is-current', 'Zvolená barva')
+          : chip(it.label, it.sw, it.href, it.stock ? '' : 'is-out', inStockTitle(it));
+      });
+      html += '</div>';
+    }
+
+    /* řádek Kapacita: stejná barva, ostatní kapacity */
+    var caps = {};
+    if (!cur.set) items.forEach(function (it) { if (it.key === cur.key && it.xl !== cur.xl && !caps[it.xl]) caps[it.xl] = it; });
+    if (Object.keys(caps).length) {
+      caps[cur.xl] = cur;
+      html += '<div class="esp-colors-label"' + (html ? ' style="margin-top:12px"' : '') + '>Kapacita: <strong>' + cur.xl + (cur.xl === 'Standard' ? '' : ' (vyšší výtěžnost)') + '</strong></div><div class="esp-colors-list">';
+      CAPS.forEach(function (c) {
+        var it = caps[c]; if (!it) return;
+        html += it.current
+          ? chip(c, null, null, 'is-current', 'Zvolená kapacita')
+          : chip(c, null, it.href, it.stock ? '' : 'is-out', inStockTitle(it));
+      });
+      html += '</div>';
+    }
+
+    /* řádek Provedení: originál ⇄ kompatibilní náplň stejné barvy (přednostně stejné kapacity) */
+    var seenH = {}; seenH[location.pathname] = 1;
+    var uniq = function (l) { return l.filter(function (it) { if (seenH[it.href]) return false; seenH[it.href] = 1; return true; }); };
+    var sameCap = alts.filter(function (it) { return it.xl === cur.xl; });
+    if (sameCap.length) alts = sameCap;
+    alts = uniq(alts).concat(uniq(peers)).slice(0, 8);
+    var distOf = function (it) { var n = it.name || ''; if (/dual\s*pack|twin\s*pack|2[- ]?pack/i.test(n)) return 'dual pack'; var m = n.match(/(\d[\d ]*)\s*str\./i); return m ? m[1].replace(/\s/g, '') + ' str.' : ''; };
+    var baseOf = function (it) { return ((it.comp ? 'Alternativní ' : 'Originál ') + it.brand).trim(); };
+    var rowHtml = function (list, lead) {
+      var cnt = {}; [cur].concat(list).forEach(function (it) { var b = baseOf(it); cnt[b] = (cnt[b] || 0) + 1; });
+      var lab1 = function (it) { var b = baseOf(it), d = cnt[b] > 1 ? distOf(it) : ''; return d ? b + ' (' + d + ')' : b; };
+      var cnt2 = {}; [cur].concat(list).forEach(function (it) { var l = lab1(it); cnt2[l] = (cnt2[l] || 0) + 1; });
+      var nameOf = function (it) { var l = lab1(it); return cnt2[l] > 1 && it.price ? l + ' · ' + Math.round(it.price).toLocaleString('cs-CZ') + ' Kč' : l; };
+      var seenL = {}; list = list.filter(function (it) { var k = nameOf(it) + '|' + it.price; if (seenL[k]) return false; seenL[k] = 1; return true; });
+      var r = '<div class="esp-colors-label"' + (lead ? ' style="margin-top:12px"' : '') + '>Provedení: <strong>' + (cur.comp ? 'alternativní' : 'originál') + '</strong></div><div class="esp-colors-list">';
+      /* stálé pořadí: originál, pak značky podle abecedy, výtěžnost; zvolené provedení zůstává na svém místě */
+      var vyt = function (it) { return parseInt(distOf(it), 10) || 0; };
+      list = list.concat([cur]).sort(function (a, b) { return (a.comp ? 1 : 0) - (b.comp ? 1 : 0) || abc(a.brand, b.brand) || vyt(a) - vyt(b) || abc(cesta(a.href || location.href), cesta(b.href || location.href)); });
+      list.forEach(function (it) {
+        if (it === cur) { r += chip(nameOf(cur), null, null, 'is-current', 'Zvolené provedení'); return; }
+        var save = cur.price && it.price && it.price < cur.price ? Math.round((1 - it.price / cur.price) * 100) : 0;
+        var label = nameOf(it) + (save >= 5 ? ' <b class="esp-save" style="color:#2E7D32;font-weight:800;margin-left:4px">−' + save + ' %</b>' : '');
+        r += chip(label, null, it.href, it.stock ? '' : 'is-out', inStockTitle(it) + (it.price ? ' · ' + Math.round(it.price).toLocaleString('cs-CZ') + ' Kč' : ''));
+      });
+      return r + '</div>';
+    };
+    var lead = !!html;
+    if (alts.length) html += rowHtml(alts, lead);
+    if (!html) return;
+    insert(box, html);
+    rename(rel, items.length ? 'Další barvy a kapacity' : (cur.comp ? 'Originální náplň' : 'Alternativní náplně'));
+
+    /* alternativy: dohledat ostatní alternativy stejné barvy a kapacity přes stránky originálů (jejich Související zboží je zná) */
+    var origs = alts.filter(function (it) { return !it.comp; });
+    if (cur.comp && origs.length) {
+      Promise.all(origs.slice(0, 3).map(function (o) {
+        return fetch(o.href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).catch(function () { return ''; });
+      })).then(function (pages) {
+        var extra = [];
+        pages.forEach(function (t) {
+          if (!t) return;
+          var r = new DOMParser().parseFromString(t, 'text/html').getElementById('detail-anchor-related');
+          if (!r) return;
+          relItems(r, tonerOf).forEach(function (it) {
+            if (it.comp === cur.comp && it.key === cur.key && it.set === cur.set && it.xl === cur.xl && !seenH[it.href]) { seenH[it.href] = 1; extra.push(it); }
+          });
+        });
+        if (!extra.length) return;
+        extra.sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
+        var all = alts.concat(extra).slice(0, 8);
+        var lab = [].slice.call(box.querySelectorAll('.esp-colors-label')).filter(function (l) { return /^Provedení/.test(l.textContent); })[0];
+        if (!lab) return;
+        var lst = lab.nextElementSibling, tmp = document.createElement('div');
+        tmp.innerHTML = rowHtml(all, lab.getAttribute('style') ? true : false);
+        [].slice.call(tmp.childNodes).forEach(function (n) { lab.parentNode.insertBefore(n, lab); });
+        if (lst) lst.parentNode.removeChild(lst);
+        lab.parentNode.removeChild(lab);
+        vzornik(box);
+      });
+    }
+  }
+
+  /* ---------- oprava popisků: CSS kód z importu (.popisTempH {…} .popisTabulka td {…}) ---------- */
+  var CSS_RE = /\s*\.popis[\w-]*(?:[ \t]+[\w:\-()]+)*\s*\{[^}]*\}\s*/g;
+  function cleanDescriptions(root) {
+    [].forEach.call((root || document).querySelectorAll('.c753, .c2224, .c89, #detail-anchor-description'), function (el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false), n, list = [];
+      while ((n = w.nextNode())) {
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p !== 'STYLE' && p !== 'SCRIPT' && n.nodeValue.indexOf('.popis') !== -1) list.push(n);
+      }
+      list.forEach(function (t) {
+        var v = t.nodeValue.replace(CSS_RE, ' ').replace(/^\s+/, '');
+        if (v === t.nodeValue) return;
+        t.nodeValue = v;
+        /* karta produktu: e-shop ořízl popisek už s CSS kódem → zbyl jen useknutý název („…BKK…“) → schovat */
+        if (el.classList.contains('c2224')) { el.style.display = 'none'; return; }
+        /* krátký popis v detailu ořezaný už s CSS kódem → sestavit znovu z úplného popisu */
+        if (el.classList.contains('c753') && v.replace(/\.\.\.\s*$/, '').length < 120) {
+          var full = document.querySelector('#detail-anchor-description .c89');
+          var txt = full ? full.innerText.replace(CSS_RE, ' ') : '';
+          var h1 = document.querySelector('#detail h1, h1.c716');
+          var lines = txt.split(/\n+/).map(function (s) { return s.trim(); }).filter(function (s) {
+            return s && !(h1 && h1.textContent.indexOf(s) === 0);
+          });
+          txt = lines.map(function (s) { return /[.!?:…]$/.test(s) ? s : s + '.'; }).join(' ').replace(/\s+/g, ' ').trim();
+          if (txt.length > 40) {
+            if (txt.length > 230) txt = txt.slice(0, 230).replace(/\s+\S*$/, '') + '…';
+            t.nodeValue = txt + ' ';
+          }
+        }
+      });
+    });
+  }
+  /* ---------- produkty bez fotky: náhradní obrázek šablony → vlastní obrázek eSpotřebáku ---------- */
+  var NO_PHOTO = '/fotky22220/espotrebak-bez-fotky-2.png';
+  function fixNoPhoto() {
+    [].forEach.call(document.querySelectorAll('img'), function (img) {
+      ['src', 'data-src', 'srcset', 'data-srcset'].forEach(function (a) {
+        var v = img.getAttribute(a);
+        if (v && v.indexOf('dummy-image') !== -1) img.setAttribute(a, NO_PHOTO);
+      });
+    });
+    [].forEach.call(document.querySelectorAll('a[href*="dummy-image"]'), function (a) { a.setAttribute('href', NO_PHOTO); });
+  }
+  function watchDescriptions() {
+    cleanDescriptions();
+    fixNoPhoto();
+    if (!window.MutationObserver) return;
+    var timer;
+    new MutationObserver(function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { cleanDescriptions(); fixNoPhoto(); }, 150);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ---------- varianty: flash disky, paměťové karty, SSD, HDD, RAM, CD/DVD/BD (16. 11. 2026) ---------- */
+  var VCOL = [
+    [/^(čern|black)/i, '#1E1E1E'], [/^(bíl|white)/i, '#FFFFFF'], [/^(stříbr|silver)/i, '#C9CDD2'],
+    [/^(šed|grey|gray|vesmírn|grafit)/i, '#7D8288'], [/^(modr|blue|azurov)/i, '#2E6FD1'], [/^(červen|red|vínov)/i, '#D93A2B'],
+    [/^(zelen|green)/i, '#3FA34D'], [/^(žlut|yellow)/i, '#F6D02F'], [/^(oranž|orange)/i, '#F28A1E'], [/^(růžov|pink|magenta)/i, '#E86AA8'],
+    [/^(fialov|purple)/i, '#7B5CC4'], [/^(zlat|gold)/i, '#D4A93A'], [/^(hněd|brown|mocha)/i, '#6B4429'], [/^(tyrkys)/i, '#2BB7B3']
+  ];
+  function vIsCol(s) {
+    var w = s.toLowerCase().split(/[\s-]+/).filter(Boolean);
+    return w.length > 0 && w.every(function (x) { return x === 'mix' || x === 'barev' || x === 'metallic' || VCOL.some(function (c) { return c[0].test(x); }); });
+  }
+  function vSw(s) {
+    var f = (s || '').toLowerCase().split(/[\s-]+/)[0];
+    for (var i = 0; i < VCOL.length; i++) if (VCOL[i][0].test(f)) return VCOL[i][1];
+    return '';
+  }
+  function vCapLabel(v) { return v >= 1000 ? (v / 1000 + ' TB').replace('.', ',') : v + ' GB'; }
+  function vKind(n) {
+    /* štítkové pásky, štítky pro tiskárny štítků, etikety – 22. 11. 2026 (před kotoučky, kvůli rolím Brother DK) */
+    if (/páska do tiskárny štítků/i.test(n)) return 'paska';
+    if (/^(Brother|Dymo)\b/i.test(n) && /(štítky|role|náramek|naramek)/i.test(n) && /(DK ?\d|DKN|pro tiskárny štítků|řady (QL|TD)|LabelWriter|RJ-|\bB[DC]E|\bBDH|\bLCE|\bLDE|\bBUS|\bBCS|rolí v balení|^Dymo [a-zěščřžýáíéůú]+ štítky)/i.test(n)) return 'stitek';
+    if (/^(Logo|Avery|Etikety|Canon Etikety|Epson etikety|UPrint)/i.test(n) && /(etiket|štítk)/i.test(n)) return 'etik';
+    if (/fólie laminovací/i.test(n)) return 'folie'; /* měniče napětí Green Cell – 22. 11. 2026 */ if (/měnič napětí|PowerInverter|^Měnič /i.test(n)) return 'menic'; /* TTR termotransferové pásky – 23. 11. 2026 */ if (/^TTR páska|termotransferová páska/i.test(n)) return 'ttr'; /* nábytek a ergonomie – 23. 11. 2026 */ if (/Kolečka|podložka pod křeslo/i.test(n)) { } else if (/Kancelářsk(é|á) (ergonomické )?(křeslo|židle|ergonomická stolička)/i.test(n)) return 'n_kreslo'; else if (/^(Studentská )?herní (židle|sofa)/i.test(n)) return 'n_hzidle'; else if (/Herní stůl/i.test(n)) return 'n_hstul'; else if (/^Pracovní stůl/i.test(n)) return 'n_stul'; else if (/Deska stolu/i.test(n)) return 'n_deska'; else if (/^Rám (rohového )?stolu/i.test(n)) return 'n_ram'; else if (/^Set bederní|Podsedák/i.test(n)) return 'n_podsed'; else if (/(Bederní|Zádová) opěrka/i.test(n)) return 'n_operka'; else if (/Držák dokumentů/i.test(n) && !/originální/i.test(n)) return 'n_dok'; /* batohy, brašny, obaly na notebook a tablet – 23. 11. 2026 */ if (/^(Batoh|Taška|Brašna|Aktovka|Troley|Sleeve|Pouzdro|Obal|Voděodolný obal)( voděodolný)? na (notebook|tablet)/i.test(n)) return 'bag'; /* myši, klávesnice, sady, podložky, přelepky – 23. 11. 2026 */ if (/^Přelepky/i.test(n) && /klávesnic/i.test(n)) return 'prel'; if (/^(Předložka|Podložka pod (myš|zápěstí)|Powerton ERGO FILO Podložka)/i.test(n)) return 'podl'; if (/sada klávesnice|set klávesnice|klávesnice s (optickou |bezdrátovou |drátovou |laserovou )?myší|mouse keyboard|keyboard & mouse|keyboard mouse/i.test(n)) return 'kms'; if (/(^|[\s,])[Mm]yš(?=$|[\s,])/.test(n) && !/podložk|opěrk|baterie|kabel|pouzdr|redukce|pro myš/i.test(n)) return 'mys'; if (/(^|[\s,])(numerická )?klávesnice(?=$|[\s,])|\bKB-\d/i.test(n) && !/podložk|předložk|přelepk|držák|pouzdr|kryt|obal|notebook|tablet|baterie|kabel|čisti|ubrous/i.test(n)) return 'klav';
+    if (/Síťový LAN kabel|Telefonní kabel/i.test(n)) return 'lan';
+    if (/Kotouček do pokladny|Brother papírová role/i.test(n)) return 'kotouc';
+    if (/(alkalick|lithiov|zinko|stříbroox|oxid stříbra|nabíjecí|Ni-MH)/i.test(n) && /pack|\d\s?ks\b/i.test(n) && !/ pro |sada|nabíječk/i.test(n)) return 'cell';
+    if (/USB flash disk|MyDual|My Alu/i.test(n)) return 'flash';
+    if (/paměťová karta/i.test(n)) return 'karta';
+    if (/^DRAM\s/i.test(n)) return 'ram';
+    if (/\bSSD\b/.test(n)) return 'ssd';
+    if (/pevný disk/i.test(n)) return 'hdd';
+    if (/\b(CD|DVD|BD)[-+]R/i.test(n)) return 'media';
+    if (/kabel|prodlužka/i.test(n) && /USB|Lightning|HDMI|DisplayPort|DVI|VGA|CINCH|Jack|TOSLINK|SCART|Coax/i.test(n) && !/redukce|převodník|adaptér|koncovk|spojka|rozdvojka|rozbočovač|switch|nabíječk|napájecí|svítící/i.test(n)) return 'kabel';
+    /* velkoformátová média (role pro plotry) – 22. 11. 2026 */
+    if (/^(Canon|Canon-Océ|Epson|HP|Kodak|OKI|Plotrová role|Papír Xerox)\b/i.test(n) && (/\d{3,4}\s?(mm|MM)?\/\d/.test(n) || /\d{3,4}\s?mm\s?x\s?\d/.test(n) || /Roll Paper|Posterboard|Recycled Bond|Polypropylene|Role PPC|Display Film/i.test(n)) && /(roll|role|papír|paper|canvas|plátno|vinyl|film|fabric|textil|polypropyl|banner|posterboard|g\/m2)/i.test(n) && !/toner|cartridge|páska|multipack|originální|originalní|kompatibiln|válec|nádobk|etiket|collection|oil roll/i.test(n)) return 'vf';
+    /* kancelář (pořadače, desky, zápisníky, sešívačky) a reproduktory – 5. 12. 2026 */
+    if (/^Kroužkový pořadač/i.test(n)) return 'k_porad';
+    if (/^Pořadač s pákovou/i.test(n)) return 'k_paka';
+    if (/^Desky s klipem/i.test(n)) return 'k_desky';
+    if (/^Spirálový zápisník/i.test(n)) return 'k_zapis';
+    if (/^Katalogová kniha/i.test(n)) return 'k_kniha';
+    if (/^Sešívačka\b/i.test(n)) return 'k_sesiv';
+    if (/reproduktor/i.test(n) && !/držák|kabel|stojan|kryt/i.test(n)) return 'repro';
+    /* fotopapíry a psací potřeby – 22. 11. 2026 */
+    if (/(foto ?papír|fotopapír|Photo Paper|papír \+ ink|Ink Paper Set|termosublimační papír)/i.test(n) && !/toner|cartridge|páska|Roll|\d{3,4}\/\d|multipack|\b(CLI|PGI|PG|CL)-\d/i.test(n)) return 'foto';
+    if (/(pero|pera\b|roller|liner|marker|popisovač|zvýrazňov|tužk|pastel|fixy|korekční|náplň gelová|pryž|ořezávátko|Tornado)/i.test(n) && (/^(Centropen|Berlingo|Sharpie|Pero |Popisovač |Grafitová tužka|Korekční pero)/i.test(n) || /,\s*Berlingo$/.test(n)) && !/stylus|dotyk/i.test(n)) return 'psaci';
+    /* napájení notebooků: baterie (mAh + značka notebooku) a adaptéry (V/W) – 22. 11. 2026 */
+    if (!/AGM|VRLA|LiFePO4|telefon|mobil|fotoapar|kamer|BP-\d/i.test(n) && /(baterie|akku|Li-?Ion|Li-?Pol)/i.test(n) && /\b(Dell|HP|Compaq|Lenovo|IBM|Asus\w*|Acer|Samsung|Sony|Toshiba|Apple|MacBook|Fujitsu|MSI|Clevo)\b/i.test(n)) return 'nbat';
+    if (!/jack|redukce|koncovka/i.test(n) && /(adaptér|nabíječk)/i.test(n) && (/\d\s?W\b/.test(n) || /\d\s?V\b/.test(n)) && /(notebook|laptop|QuickTIP|Miniaturní nabíječka GaN|\b(Dell|HP|Lenovo|IBM|Asus\w*|Acer|Samsung|Sony|Toshiba|Apple|Macbook|Fujitsu|MSI|Panasonic)\b)/i.test(n) && !/Síťový adaptér|cestovní|bezdrátov|telefon/i.test(n)) return 'nadap';
+    /* akumulátory AGM / VRLA / LiFePO4 (6 V, 12 V, 12,8 V) */
+    if (/(AGM|VRLA|LiFePO4|^Avacom (baterie|olověný akumulátor))/i.test(n) && /\d\s?V\b/.test(n) && /\d\s?Ah/i.test(n) && !/nabíječk/i.test(n)) return 'agm';
+    return '';
+  }
+  /* vlastnosti z názvu: { cap, col, iface, mhz, line, pack } – každá jako { v: řadicí hodnota, t: popisek } */
+  function vAttrs(n, kind) {
+    var a = {}, seg = n.split(',').map(function (s) { return s.trim(); }), m;
+    if (/^k_/.test(kind) || kind === 'repro') {
+      /* barva = první úsek názvu s barvou (vnitřní barva „uvnitř …“ se přeskakuje), řada, počet kroužků – 5. 12. 2026 */
+      var KC = [['černo-bíl', 'Černo-bílá'], ['bílo-šed', 'Bílo-šedá'], ['tmavě šed', 'Tmavě šedá'], ['tmavě modr', 'Tmavě modrá'], ['čern', 'Černá'], ['bíl', 'Bílá'], ['šed', 'Šedá'], ['stříbrn', 'Stříbrná'], ['modr', 'Modrá'], ['červen', 'Červená'], ['zelen', 'Zelená'], ['mátov', 'Mátová'], ['tyrkysov', 'Tyrkysová'], ['růžov', 'Růžová'], ['fialov', 'Fialová'], ['levandulov', 'Levandulová'], ['lila', 'Lila'], ['žlut', 'Žlutá'], ['oranžov', 'Oranžová'], ['hněd', 'Hnědá'], ['zlat', 'Zlatá'], ['transparent', 'Transparentní']];
+      for (var si = 1; si < seg.length && !a.col; si++) {
+        var sl = seg[si].toLowerCase();
+        if (/^uvnitř/.test(sl)) continue;
+        for (var ci = 0; ci < KC.length; ci++) if (sl.indexOf(KC[ci][0]) === 0) { a.col = { v: KC[ci][1].toLowerCase(), t: KC[ci][1] }; break; }
+      }
+      var kr = (n.match(/(Instinct|Haze|Silk Touch|Double Black|Blitz|Easycut|SP-[0-9]+[A-Z]*)/) || [])[1];
+      if (kr) a.line = { v: kr.toLowerCase(), t: kr };
+      if ((m = n.match(/([0-9]+)(?: D-|-)kroužk/))) a.ver = { v: +m[1], t: m[1] + ' kroužky' };
+      return a;
+    }
+    if (kind === 'kabel') {
+      var nn = n.replace(/(^|[\s,])bil([ýá])(?=$|[\s,])/gi, '$1bíl$2'), ks = nn.split(',').map(function (s) { return s.trim(); }), kl = [];
+      if ((nn.match(/\d+\s*cm\b/g) || []).length > 1) {}
+      else if ((m = nn.match(/(\d+(?:[.,]\d+)?)\s*m\b/))) { var kv = parseFloat(m[1].replace(',', '.')); a.len = { v: kv, t: String(kv).replace('.', ',') + ' m' }; }
+      else if ((m = nn.match(/(\d+)\s*cm\b/))) { var kc = +m[1] / 100; a.len = { v: kc, t: String(kc).replace('.', ',') + ' m' }; }
+      if ((m = nn.match(/\((1\.1|2\.0|3\.0|3\.1|3\.2 gen [12])\)/i))) a.ver = { v: 'usb ' + m[1].toLowerCase(), t: 'USB ' + m[1].replace('gen', 'Gen') };
+      else if ((m = nn.match(/HDMI (1\.4|2\.0|2\.1)/))) a.ver = { v: 'hdmi ' + m[1], t: 'HDMI ' + m[1] };
+      else if ((m = nn.match(/DP v ?(1\.\d)/))) a.ver = { v: 'dp ' + m[1], t: 'DP ' + m[1] };
+      if ((m = nn.match(/(?:^|[\s,])(\d+)\s?W\b/))) a.watt = { v: +m[1], t: m[1] + ' W' };
+      var kcol = ks.filter(vIsCol)[0] || ((nn.match(/(?:^|\s)((?:černo-)?(?:čern|bíl|stříbrn|šed|modr|červen|zelen|růžov|fialov|zlat)[ýá])(?=$|[\s,])/i) || [])[1]);
+      if (kcol) { kcol = kcol.toLowerCase().replace(/á(?=$|[\s-])/g, 'ý'); a.col = { v: kcol, t: kcol.charAt(0).toUpperCase() + kcol.slice(1) }; }
+      if ((m = nn.match(/^(Logo|Avacom|Verbatim|Powerton)\b/i)) || (m = nn.match(/\b(Green ?Cell|GCmatte|Greencell|GC|Genius)\b/i))) kl.push(/green|gc/i.test(m[1]) ? 'Green Cell' : m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase());
+      if (/verbatim/i.test(nn)) kl.push(/magnet/i.test(nn) ? 'magnetický' : /softtouch/i.test(nn) ? 'SoftTouch' : '');
+      if (/green ?cell|gcmatte|greencell|\bGC\b/i.test(nn)) kl.push(/\bray\b/i.test(nn) ? 'Ray' : /powerflex/i.test(nn) ? 'PowerFlex' : /gcmatte/i.test(nn) ? 'Matte' : 'PowerStream');
+      if ((m = nn.match(/(WHITE|PASTEL|DARK) EDITION/))) kl.push(m[1].charAt(0) + m[1].slice(1).toLowerCase() + ' Edition');
+      if (/\bEconomy\b/i.test(nn)) kl.push('Economy');
+      if (/kovové opletení/i.test(nn)) kl.push('kovové opletení'); else if (/nylon/i.test(nn)) kl.push('nylonové opletení');
+      if (/displej/i.test(nn)) kl.push('s displejem');
+      if (/hliníkové provedení krytky/i.test(nn)) kl.push('hliník');
+      if (/lomen|úhlu 90|90°/i.test(nn)) kl.push('lomený 90°');
+      if (/plochý|\bflat\b/i.test(nn)) kl.push('plochý');
+      if (/reversible/i.test(nn)) kl.push('oboustranný');
+      if (/navíjecí/i.test(nn)) kl.push('navíjecí');
+      if (/\bLED\b/.test(nn)) kl.push('LED');
+      if (/pozlacen|zlacené konektory/i.test(nn)) kl.push('pozlacené konektory');
+      if (/Logo blistr/.test(nn)) kl.push('Logo, blistr'); else if (/,\s*Logo\b/.test(nn)) kl.push('Logo'); else if (/blistr/i.test(nn)) kl.push('blistr');
+      kl = kl.filter(Boolean); if (kl.length) a.line = { v: kl.join(', ').toLowerCase(), t: kl.join(', ') };
+      if (/Sada (3x|tří)/i.test(nn)) a.pack = { v: 3, t: '3 ks' }; else if (/2 kusy/i.test(nn)) a.pack = { v: 2, t: '2 ks' };
+      return a;
+    }
+    if (kind === 'paska') {
+      /* šířka, barva tisk / podklad, provedení, délka, balení, značka */
+      var pk = n.replace(/bilý/g, 'bílý'), pw = pk.match(/(\d{1,2})\s?mm(?!\s?x)/g);
+      if (pw) { var pwv = parseInt(pw[pw.length - 1], 10); a.wid = { v: pwv, t: pwv + ' mm' }; }
+      if ((m = pk.match(/([a-zěščřžýáíéůú]+(?: [a-zěščřžýáíéůú]+)?) tisk\/([a-zěščřžýáíéůú ]+?) podklad/i))) a.col = { v: m[2].trim().toLowerCase() + '|' + m[1].toLowerCase(), t: m[1].toLowerCase() + ' / ' + m[2].trim().toLowerCase() };
+      var pp = /flexib|TZE-?FX/i.test(pk) ? 'flexibilní' : /TZE-S\d|PT-S\d|silně|extra lepiv/i.test(pk) ? 'silně lepicí' : /matn/i.test(pk) ? 'matná' : /nelaminovan/i.test(pk) ? 'nelaminovaná' : /laminovan/i.test(pk) ? 'laminovaná' : /RHINO/i.test(pk) ? 'Rhino' : '';
+      if (pp) a.line = { v: pp, t: pp };
+      if ((m = pk.match(/[, ](\d+(?:\.\d+)?)\s?m\b(?!m)/))) a.len = { v: parseFloat(m[1]), t: m[1].replace('.', ',') + ' m' };
+      if ((m = pk.match(/(\d+)\s?ks v balen|baleno po (\d+) ks|(\d+)ks v balen/i))) { var pn = +(m[1] || m[2] || m[3]); a.pack = { v: pn, t: pn + ' ks' }; }
+      var pb = /^G&G/.test(pk) ? 'G&G (kompatibilní)' : /^Master/.test(pk) ? 'Master (kompatibilní)' : (pk.match(/^(Brother|Dymo|Casio)/) || [])[1];
+      if (pb) a.brand = { v: pb.toLowerCase(), t: pb };
+      return a;
+    }
+    if (kind === 'stitek' || kind === 'etik') {
+      /* rozměr, materiál, barva, provedení, počet na arch, balení */
+      var sn = n.replace(/,(?=\d)/g, '.'), sa, sb;
+      if ((m = sn.match(/(\d+(?:\.\d+)?)\s?mm\s?[x×\/]\s?(\d+(?:\.\d+)?)\s?mm/) || sn.match(/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)mm/))) { sa = +m[1]; sb = +m[2]; a.fmt = { v: 1000000 - sa * sb, t: String(sa).replace('.', ',') + ' × ' + String(sb).replace('.', ',') + ' mm' }; }
+      else if ((m = sn.match(/(\d+(?:\.\d+)?)\s?mm\s?x\s?(\d+(?:\.\d+)?)\s?m\b/))) a.fmt = { v: 1000000 - m[1] * m[2] * 10, t: String(+m[1]).replace('.', ',') + ' mm × ' + String(+m[2]).replace('.', ',') + ' m' };
+      else if ((m = sn.match(/(\d+(?:\.\d+)?)\s?mm/))) a.fmt = { v: 1000000 - m[1] * m[1], t: '⌀ ' + String(+m[1]).replace('.', ',') + ' mm' };
+      var sm = /film|polyprop|polyester|plast|fólie|vinyl/i.test(sn) ? 'film / plast' : /termo/i.test(sn) ? 'termo' : /magnet/i.test(sn) ? 'magnetické' : 'papír';
+      a.mat = { v: sm, t: sm };
+      var sc = (sn.match(/(bíl|žlut|průhledn|transparentn|červen|modr|zelen|oranž|růžov|stříbrn|zlat|černé|hnědé|přírodně hněd|neon \w+)[a-zýéá]*/i) || [])[0];
+      if (sc) { sc = sc.toLowerCase().replace(/^transparentn.*/, 'průhledné'); a.col = { v: sc.split(' ')[0].replace(/[ýéá]$/, ''), t: sc }; }
+      var sl = (sn.match(/snímateln\w*|potažen\w*|nepotažen\w*|velmi odoln\w*|ultra odoln\w*|voděodoln\w*|vysokou lepivostí|trojnásobně silnější lepivost|adresní|pro přepravu|na jmenovky|multifunkční|značkovací|na CD/i) || [])[0];
+      if (sl) a.line = { v: sl.toLowerCase(), t: sl.toLowerCase() };
+      if ((m = sn.match(/(\d+)\s?(etiket|štítků|etiketa|etikety)\b/))) a.per = { v: +m[1], t: m[1] + ' na arch' };
+      if ((m = sn.match(/baleno po (\d+) ks|(\d+) x (\d+) ks|(\d+) ks/))) { var spv = m[1] ? +m[1] : m[2] ? m[2] * m[3] : +m[4], spt = m[1] ? m[1] + (+m[1] === 1 ? ' arch' : +m[1] < 5 ? ' archy' : ' archů') : m[2] ? m[2] + ' × ' + m[3] + ' ks' : m[4] + ' ks'; a.pack = { v: spv, t: spt }; }
+      return a;
+    }
+    if (kind === 'vf') {
+      /* šířka (mm + palce), délka, dutinka, gramáž, balení, povrch, řada */
+      var vw = 0, vl = 0, vc = '', vn = n.replace(/\s+/g, ' ');
+      if ((m = vn.match(/(\d{3,4})\s?(?:mm)?\/(?:\d+x)?(\d+(?:[.,]\d+)?)\s?m?\/?(?:(\d)"|(\d{2}))?/i))) { vw = +m[1]; vl = parseFloat(m[2].replace(',', '.')); vc = m[3] ? m[3] + '″' : m[4] ? m[4] + ' mm' : ''; }
+      else if ((m = vn.match(/(\d{2,4})\s?mm\s?x\s?(\d+(?:[.,]\d+)?)\s?m/))) { vw = +m[1]; vl = parseFloat(m[2].replace(',', '.')); }
+      if (!vc && (m = vn.match(/(\d)[-"]in(?:ch)? Cor|, (\d)", /i))) vc = (m[1] || m[2]) + '″';
+      var vi = (vn.match(/, (\d{2,3}(?:\.\d+)?)"/) || [])[1];
+      if (vw) a.wid = { v: vw, t: vw + ' mm' + (vi ? ' (' + vi + '″)' : '') };
+      if (vl) a.len = { v: vl, t: String(vl).replace('.', ',') + ' m' };
+      if (vc) a.core = { v: parseFloat(vc), t: vc };
+      if ((m = vn.match(/(\d{2,3})\s?g\/m2/))) a.gram = { v: +m[1], t: m[1] + ' g/m²' };
+      var vp = (vn.match(/(\d)-pack|, (\d) ks/i) || []); vp = +(vp[1] || vp[2] || 1); a.pack = { v: vp, t: vp + (vp === 1 ? ' role' : vp < 5 ? ' role' : ' rolí') };
+      if (/pololeskl|satin|saténov/i.test(vn)) a.surf = { v: 'pololesklý', t: 'pololesklý' };
+      else if (/polomatn|semimatt|luster|lustre/i.test(vn)) a.surf = { v: 'polomatný', t: 'polomatný' };
+      else if (/matn|matte/i.test(vn)) a.surf = { v: 'matný', t: 'matný' };
+      else if (/leskl|gloss/i.test(vn)) a.surf = { v: 'lesklý', t: 'lesklý' };
+      var vs = vn.replace(/^(Canon-Océ|Canon|Epson|HP|Kodak)( fotopapír)?,?\s*/, '').replace(/^IJM\d+,?\s*/, '').replace(/^\d{2,4}\s?(mm)?\/[\dx.,]+\s?m?\/?(\d"|\d{2})?,?\s*/i, '').replace(/^\d",\s*/, '').split(',')[0].replace(/^(HP|Roll Paper|Roll)\s+/i, '').replace(/ Roll$/i, '').trim();
+      if (vs && vs.length < 60) a.line = { v: vs.toLowerCase(), t: vs };
+      return a;
+    }
+    if (kind === 'foto') {
+      /* formát (řazení od největšího), povrch, gramáž, balení, řada */
+      if (/role\s*\d+"/i.test(n)) a.fmt = { v: 0, t: 'role' };
+      else if ((m = n.match(/\b(A[2-6]\+?)(?=[\s,]|$)/))) { var fa = { 'A2': 2495, 'A3+': 1569, 'A3': 1247, 'A4': 624, 'A5': 312, 'A6': 156 }[m[1]] || 1; a.fmt = { v: 1000000 - fa, t: m[1] }; }
+      else if ((m = n.match(/(\d+(?:[.,]\d+)?)x(\d+(?:[.,]\d+)?)\s?cm/i))) { var fw = parseFloat(m[1].replace(',', '.')), fh = parseFloat(m[2].replace(',', '.')); a.fmt = { v: 1000000 - fw * fh, t: String(fw).replace('.', ',') + ' × ' + String(fh).replace('.', ',') + ' cm' }; }
+      if (/pololeskl|semi-?gloss|saténov/i.test(n)) a.surf = { v: 'pololesklý', t: 'pololesklý' };
+      else if (/polomatn|semimatte/i.test(n)) a.surf = { v: 'polomatný', t: 'polomatný' };
+      else if (/matn|matte/i.test(n)) a.surf = { v: 'matný', t: 'matný' };
+      else if (/vyhlazen/i.test(n)) a.surf = { v: 'hladký', t: 'hladký' };
+      else if (/leskl|gloss|luster/i.test(n)) a.surf = { v: 'lesklý', t: 'lesklý' };
+      if ((m = n.match(/(\d{2,3})\s?g\/m2/))) a.gram = { v: +m[1], t: m[1] + ' g/m²' };
+      if ((m = n.match(/(\d+)\s?ks\b/))) a.pack = { v: +m[1], t: m[1] + ' ks' };
+      var fs = (m = n.match(/\b(GP|PP|PT|SG|LU|MP|PM|HR|MG|FA)-?(\d{3}|[A-Z]{2}\d)\b/)) ? m[1] + '-' + m[2] : (m = n.match(/^(?:Epson|HP|Brother) ([A-Za-z -]+?)(?: Photo| InkJet| Paper| Laser|,)/)) ? m[1] : '';
+      if (fs) a.line = { v: fs.toLowerCase(), t: fs };
+      return a;
+    }
+    if (kind === 'psaci') {
+      /* barva, šířka stopy, řada (číslo / název), balení jen u sad */
+      var ps = n.toLowerCase(), pset = /\bsada\b|\bset\b|,\s*color,|mix |černý, červený|černá, červená/.test(ps);
+      var PC = [['čern', 'černá'], ['modr', 'modrá'], ['červen', 'červená'], ['zelen', 'zelená'], ['fialov', 'fialová'], ['růžov', 'růžová'], ['hněd', 'hnědá'], ['oranžov', 'oranžová'], ['žlut', 'žlutá'], ['bíl', 'bílá'], ['stříbrn', 'stříbrná'], ['zlat', 'zlatá'], ['vínov', 'vínová']];
+      if (pset) a.col = { v: 'mix', t: 'Mix barev' };
+      else for (var pi = 0; pi < PC.length; pi++) if (new RegExp('(^|[ ,])' + PC[pi][0] + '[ýáéí]').test(ps)) { a.col = { v: PC[pi][1], t: PC[pi][1].charAt(0).toUpperCase() + PC[pi][1].slice(1) }; break; }
+      if ((m = n.match(/(\d+(?:[.,]\d+)?)(?:\s?[-\/]\s?(\d+(?:[.,]\d+)?))?\s?mm/))) { var w1 = parseFloat(m[1].replace(',', '.')), w2 = m[2] ? parseFloat(m[2].replace(',', '.')) : 0; a.wid = { v: w2 ? (w1 + w2) / 2 : w1, t: (m[1] + (m[2] ? '–' + m[2] : '')).replace(/\./g, ',') + ' mm' }; }
+      var pm = /^Centropen/.test(n) ? (n.match(/\b(\d{4})\b/) || [])[1] : /^Popisovač 350/.test(n) ? '350' : (n.match(/(Collision XS|Double Black|MatePen(?: Pastel| Raze| Vintage)?|Tribase(?: fuze| neon| Orange| pastel)?|XGOLD|Radiance|Ships|Flexy Pastel|Sketch Pencil|Metallic Ergo|Haze|Textline H[A-Z]+[0-9]+|Instinct|Rapido|Triangle(?: gel| 110 RT)?|SuperSoft|Correct|Brilliant (?:Neon|Pastel)|G-line|Velvet|SI-400|Classic Pro|Swift|Starlight|Fuze|Dots|Military|Vortex|Hybrid|Fine|Metallic)/i) || [])[1];
+      if (pm) a.line = { v: pm.toLowerCase(), t: pm };
+      if (pset && (m = n.match(/(\d+)\s?ks\b/))) a.pack = { v: +m[1], t: m[1] + ' ks' };
+      return a;
+    }
+    if (kind === 'nbat') {
+      /* kapacita (mAh), výrobce baterie a řada (standardní / PRO / ULTRA) */
+      if ((m = n.match(/(\d{3,5})\s?mAh/i))) a.cap = { v: +m[1], t: m[1].replace(/\B(?=(\d{3})+$)/g, ' ') + ' mAh' };
+      var nb = /^Avacom/i.test(n) ? 'Avacom' : /Green ?Cell|Greencell/i.test(n) ? 'Green Cell' : /\bRDY\b/.test(n) ? 'RDY' : '';
+      if (nb) a.brand = { v: nb.toLowerCase(), t: nb };
+      var nl = /\bULTRA\b/.test(n) ? 'ULTRA' : /\bPRO\b/.test(n) ? 'PRO' : 'standardní';
+      a.line = { v: nl.toLowerCase(), t: nl.charAt(0).toUpperCase() + nl.slice(1) };
+      return a;
+    }
+    if (kind === 'nadap') {
+      /* výkon (W, případně dopočtený z V × A), výrobce, řada PRO */
+      var nu = n.replace(/,/g, '.'), nw = parseFloat((nu.match(/(\d+(?:\.\d+)?)\s?W\b/) || [])[1]);
+      if (!nw) { var nv = parseFloat((nu.match(/(\d+(?:\.\d+)?)\s?V\b/) || [])[1]), na = parseFloat((nu.match(/(\d+(?:\.\d+)?)\s?A\b/) || [])[1]); if (nv && na) nw = Math.round(nv * na); }
+      if (nw) a.watt = { v: nw, t: nw + ' W' };
+      var ab = /Avacom/i.test(n) ? 'Avacom' : /Green ?Cell|Greencell/i.test(n) ? 'Green Cell' : /Verbatim/i.test(n) ? 'Verbatim' : /^HP\b/i.test(n) ? 'HP' : '';
+      if (ab) a.brand = { v: ab.toLowerCase(), t: ab };
+      var al = /\bPRO\b/.test(n) ? 'PRO' : 'standardní';
+      a.line = { v: al.toLowerCase(), t: al.charAt(0).toUpperCase() + al.slice(1) };
+      return a;
+    }
+    if (kind === 'agm') {
+      /* napětí: LiFePO4 = 12,8 V; chybné 4 V v názvech (29128, 29129) vedeme jako 6 V */
+      var gl = /LiFePO4/i.test(n), gv = gl ? 12.8 : parseFloat(((n.match(/(\d+(?:[.,]\d+)?)\s?V\b/) || [])[1] || '').replace(',', '.'));
+      if (gv === 4) gv = 6;
+      if (gv) a.volt = { v: gv, t: String(gv).replace('.', ',') + ' V' };
+      if ((m = n.match(/(\d+(?:[.,]\d+)?)\s?Ah/i))) { var gc = parseFloat(m[1].replace(',', '.')); a.cap = { v: gc, t: String(gc).replace('.', ',') + ' Ah' }; }
+      var gb = /^Avacom/i.test(n) ? 'Avacom' : 'Green Cell';
+      a.brand = { v: gb.toLowerCase(), t: gb };
+      var gp = /CUBE/i.test(n) ? 'CUBE' : /UPS/i.test(n) ? 'pro UPS' : /Peg P/i.test(n) ? 'Peg Pérego' : 'standardní';
+      a.line = { v: gp.toLowerCase(), t: gp.charAt(0).toUpperCase() + gp.slice(1) };
+      return a;
+    }
+    if (kind === 'folie') {
+      if (/\bmix\b|\bsada\b/i.test(n)) a.fmt = { v: 960000, t: 'mix formátů' };
+      else if ((m = n.match(/(\d+)\s*x\s*(\d+)\s*mm/i))) a.fmt = { v: 1000000 - m[1] * m[2], t: m[1] + ' × ' + m[2] + ' mm' };
+      else if ((m = n.match(/\bA([3-7])\b/))) a.fmt = { v: 1000000 - [124740, 62370, 31185, 15540, 7770][+m[1] - 3], t: 'A' + m[1] };
+      if ((m = n.match(/(\d+)\s*mic/i))) a.mic = { v: +m[1], t: m[1] + ' mic' };
+      if (/matn/i.test(n)) a.surf = { v: 'matná', t: 'matná' }; else if (/leskl/i.test(n)) a.surf = { v: 'lesklá', t: 'lesklá' };
+      if ((m = n.match(/\b(Premium|Everyday)\b/))) a.line = { v: m[1].toLowerCase(), t: m[1] };
+      if ((m = n.match(/(\d+)\s*ks\b/i))) a.pack = { v: +m[1], t: m[1] + ' ks' };
+      return a;
+    }
+    if (kind === 'lan') {
+      if ((m = n.match(/(\d+(?:[.,]\d+)?)\s*m\b/))) { var lv = parseFloat(m[1].replace(',', '.')); a.len = { v: lv, t: String(lv).replace('.', ',') + ' m' }; }
+      var lc = seg.filter(vIsCol)[0]; if (lc) a.col = { v: lc.toLowerCase(), t: lc.charAt(0).toUpperCase() + lc.slice(1) };
+      var lp = [/čistá měď/i.test(n) ? 'čistá měď' : (/\bCCA\b/.test(n) ? 'CCA' : ''), /LOGO bag/i.test(n) ? 'Logo, sáček' : /Logo blistr/i.test(n) ? 'Logo, blistr' : /\bLogo\b/.test(n) ? 'Logo' : /economy/i.test(n) ? 'economy' : ''].filter(Boolean).join(', ');
+      if (lp) a.line = { v: lp, t: lp };
+      return a;
+    }
+    if (kind === 'kotouc') {
+      if ((m = n.match(/(\d+)\/(\d+)\/(\d+)/))) {
+        a.diam = { v: +m[2], t: m[2] + ' mm' };
+        a.core = { v: +m[3], t: m[3] === '0' ? 'bez dutinky' : m[3] + ' mm' };
+        if ((m = n.match(/(\d+)g\b/))) a.gram = { v: +m[1], t: m[1] + ' g/m²' };
+      } else if ((m = n.match(/(\d+)mm x ([\d.]+)m/))) {
+        a.wid = { v: +m[1], t: m[1] + ' mm' }; a.len = { v: +m[2], t: m[2].replace('.', ',') + ' m' };
+      }
+      return a;
+    }
+    if (kind === 'cell') {
+      if ((m = n.match(/\b(Duracell|GP|Maxell|Panasonic|Sencor|PHILIPS|Varta|Kodak|ENERGIZER|Verbatim|Powerton|Avacom)\b/i))) { var bn = m[1].toLowerCase(); a.brand = { v: bn, t: bn === 'gp' ? 'GP' : bn.charAt(0).toUpperCase() + bn.slice(1) }; }
+      if ((m = n.match(/(\d+)\s*\+\s*(\d+)\s*pack/i))) a.pack = { v: +m[1] + +m[2] + 0.5, t: m[1] + '+' + m[2] + ' ks' };
+      else if ((m = n.match(/(\d+)\s*-?\s*pack/i)) || (m = n.match(/(\d+)\s?ks\b/i))) a.pack = { v: +m[1], t: m[1] + ' ks' };
+      /* nabíjecí baterie: kapacita v mAh – 22. 11. 2026 */
+      if (/nabíjecí|Ni-MH/i.test(n) && (m = n.match(/(\d{3,4})\s?mAh/i))) a.cap = { v: +m[1], t: m[1].replace(/\B(?=(\d{3})+$)/g, ' ') + ' mAh' };
+      if ((m = n.match(/\b(ReCyko Pro|ReCyko|Optimum Boost|Optimum|Basic|Ultra Plus|ULTRA|SUPER|Max Plus|MAX|Industrial Pro|Industrial|Power Alkaline|Ultra Alkaline|Pro Power|Alkaline power|Bronze|Energy|Longlife Power|Plus Power|Alkaline Max|XTRALIFE|Extra Heavy Duty|Greencell|Supercell)\b/i))) { var ln = m[1].toLowerCase(); a.line = { v: ln, t: ln.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) }; }
+      return a;
+    }
+    if (kind === 'ttr') {
+      /* šířka × délka, dutinka, navinutí barvy (IN / OUT), druh (vosková, voskovo-pryskyřičná, pryskyřičná) a třída */
+      if ((m = n.match(/(\d+)\s*mm\s*[x*]\s*(\d+)\s*m\b/i))) { a.wid = { v: +m[1], t: m[1] + ' mm' }; a.len = { v: +m[2], t: m[2] + ' m' }; }
+      if ((m = n.match(/,\s*(1\/2|1)"/))) a.core = { v: m[1] === '1' ? 25.4 : 12.7, t: m[1] + '"' };
+      if ((m = n.match(/,\s*(IN|OUT),/))) a.wind = { v: m[1].toLowerCase(), t: m[1] === 'IN' ? 'barva uvnitř (IN)' : 'barva vně (OUT)' };
+      if ((m = n.match(/(vosková|voskovo-pryskyřičná|pryskyřičná)\s+(standard|premium)/i))) a.line = { v: (m[1] + ' ' + m[2]).toLowerCase(), t: m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2] };
+      if (/Brother|Zebra/i.test(n)) { var tb = /Brother/i.test(n) ? 'Brother' : 'Zebra'; a.brand = { v: tb.toLowerCase(), t: tb }; }
+      return a;
+    }
+    if (/^n_/.test(kind)) {
+      /* nábytek: barva / dekor (sjednocený rod, anglické názvy přeložené), rozměr, rozsah výšky, provedení */
+      var nm = n.replace(/(\d),(\d)/g, '$1.$2');
+      var nc = nm.match(/(?:^|[\s,(])(tmavě modré|tmavě šedé|vínově červený|černo-červená|bílo\/černá|bílá-šedá|bílá-černá|bílá-bílá|šedá-šedá|šedá-černá|šedá-bílá|černá-šedá|černá-černá|černá-bílá|dub rustikální|ořech rustikální|modré|červené|šedé|tyrkysové|oranžové|černé|béžové|zelené|žlutá|černý|černá|bílý|bílá|šedý|šedá|modrý|modrá|mintový|mintová|růžový|růžová|fialový|fialová|antracitový|červená|zelená|hnědá|stříbrný|Dub|javor|třešeň|paulownia|akát|ořech|BLACK|WHITE|BROWN|BLUE|GREEN|RED)(?=$|[\s,)])/i);
+      if (nc) { var nv = nc[1].toLowerCase(), ne = { black: 'černá', white: 'bílá', brown: 'hnědá', blue: 'modrá', green: 'zelená', red: 'červená' }; nv = ne[nv] || nv.replace(/(é|ý)(?=$|[\s\-\/])/g, 'á'); a.col = { v: nv, t: nv.charAt(0).toUpperCase() + nv.slice(1) }; }
+      var nd = nm.match(/(\d{2,3})\s*[xX]\s*(\d{2,3})(?:-(\d{2,3}))?/);
+      if (nd && kind !== 'n_operka') { var d1 = Math.max(+nd[1], +nd[2]), d2 = Math.min(+nd[1], +nd[2]); a.dim = { v: d1 * 1000 + d2, t: d1 + ' × ' + d2 + (nd[3] ? '–' + nd[3] : '') + ' cm' }; }
+      var nh = nm.match(/(\d{2,3})\s*-\s*(\d{2,3})\s*cm/);
+      if (nh && +nh[1] > 60) a.hgt = { v: +nh[1] * 1000 + +nh[2], t: nh[1] + '–' + nh[2] + ' cm' };
+      var nr = /bez podložky/i.test(nm) ? 'bez podložky' : /s XXL podložkou/i.test(nm) ? 's XXL podložkou' : '';
+      if (nr) a.ver = { v: nr, t: nr.charAt(0).toUpperCase() + nr.slice(1) };
+      return a;
+    }
+    if (kind === 'bag') {
+      /* velikost v palcích, barva (sjednocený rod), objem v litrech, provedení (batoh / taška / brašna…) */
+      var bm = n.match(/(\d{1,2}(?:[.,]\d)?)(?:-(\d{1,2}))?\s*"/);
+      if (bm) { var bi = parseFloat(bm[1].replace(',', '.')); a.inch = { v: bi, t: bm[1].replace('.', ',') + (bm[2] ? '–' + bm[2] : '') + '"' }; }
+      var bc = n.replace(/(\d),(\d)/g, '$1.$2').match(/(?:^|[\s,])(železně šedý|grafitově modrý|černý|černá|černé|šedý|šedá|modrý|modrá|zelený|zelená|růžový|růžová|hnědý|stříbrný|červený|červená|fialový|maskáčový|maskáčová|mramorový|batikovaný|levandulový|lavender|Bezměsíčná noc|Atmosférická modř|Meteoricky stříbrný|stříbrný\/černý|modrý\/černý|šedý\/fialový|Oddysey Gray-šedá)(?=$|[\s,])/i);
+      if (bc) { var bv = bc[1].toLowerCase().replace(/ý(?=$|[\s\/])/g, 'á').replace(/é$/, 'á'); a.col = { v: bv, t: bv.charAt(0).toUpperCase() + bv.slice(1) }; }
+      if ((m = n.match(/(\d+)\s*(l|Liter)\b/))) a.vol = { v: +m[1], t: m[1] + ' l' };
+      var bf = (n.match(/^(Batoh|Taška|Brašna|Aktovka|Troley|Sleeve|Pouzdro|Obal|Voděodolný obal)/i) || [])[1];
+      if (bf) a.ver = { v: bf.toLowerCase(), t: bf };
+      return a;
+    }
+    if (kind === 'mys' || kind === 'klav' || kind === 'kms' || kind === 'podl' || kind === 'prel') {
+      /* barva z názvu (e-blue je značka, ne barva), rozložení klávesnice, jazyk přelepek */
+      var km = n.replace(/e-blue/ig, '').match(/(?:^|[\s,(\/])(černo-červená|černo-šedá|černo-bílá|černo-modrá|černo-zelená|černo-oranžová|bílo-šedá|bílo-modrá|béžovo-černá|modro-šedá|šedo-černá|tmavě modrá|světle modrá|tmavě šedá|vesmírně šedá|černá|černý|bílá|bílý|šedá|šedý|stříbrná|modrá|modrý|červená|zelená|růžová|fialová|žlutá|oranžová|tyrkysová|béžová|hnědá|zlatá|grafitová|mintová|levandulová|transparentní|Black|White|Grey|Gray|Pink|Red|Green|Blue|Silver)(?=$|[\s,)\/])/i);
+      if (km) { var kc = km[1].toLowerCase(); a.col = { v: kc, t: kc.charAt(0).toUpperCase() + kc.slice(1) }; }
+      if (kind === 'klav' || kind === 'kms') { var kl = n.match(/(?:^|[\s,(])(CZ\/SK|CZ\/US|CZ|US|SK|DE|UK)(?=$|[\s,)])/); if (kl) a.lay = { v: kl[1].toLowerCase(), t: kl[1] }; }
+      if (kind === 'mys') { var ki = /PS\/?2/i.test(n) ? 'PS/2' : /USB-C|Type-C/i.test(n) ? 'USB-C' : 'USB'; a.iface = { v: ki.toLowerCase(), t: ki }; }
+      if (kind === 'prel') { var kp = (n.match(/(česko-slovenské|německé|polské|azbuka|anglické)/i) || [])[1]; if (kp) a.lay = { v: kp.toLowerCase(), t: kp.charAt(0).toUpperCase() + kp.slice(1) }; }
+      return a;
+    }
+    if (kind === 'menic') {
+      /* měniče: vstupní napětí, trvalý výkon (první údaj ve W), provedení zásuvky / displej */
+      if ((m = n.match(/(\d+)\s?V(?:olt)?\b/i)) && +m[1] < 100) a.volt = { v: +m[1], t: m[1] + ' V' };
+      if ((m = n.match(/(\d+)\s?W/))) a.watt = { v: +m[1], t: m[1].replace(/\B(?=(\d{3})+$)/g, ' ') + ' W' };
+      var mv = /UK zásuvka/i.test(n) ? 'UK zásuvka' : /LCD|displej/i.test(n) ? 's displejem' : /UPS/i.test(n) ? 's UPS' : 'standardní';
+      a.ver = { v: mv.toLowerCase(), t: mv.charAt(0).toUpperCase() + mv.slice(1) };
+      return a;
+    }
+    if (kind === 'ram') {
+      m = n.match(/(\d+)x(\d+)GB/i);
+      if (m) a.cap = { v: +m[1] * +m[2] + 0.1, t: m[1] + '× ' + m[2] + ' GB' };
+      else if ((m = n.match(/(\d+)GB/i))) a.cap = { v: +m[1], t: m[1] + ' GB' };
+      if ((m = n.match(/(\d{3,4})MHz/i))) a.mhz = { v: +m[1], t: m[1] + ' MHz' };
+      if ((m = n.match(/\b(BLACK|WHITE|RED|BLUE|GREY|GRAY)\b/))) a.col = { v: m[1].toLowerCase(), t: m[1].charAt(0) + m[1].slice(1).toLowerCase() };
+      return a;
+    }
+    if (kind === 'media') {
+      if ((m = n.match(/(\d+)\s*(?:-?\s*pack|ks)\b/i))) {
+        var box = (n.match(/cake\s*box|spindle|slim\s*(?:case|box)|jewel\s*(?:case|box)|wrap|obálk\w*/i) || [''])[0].toLowerCase().replace(/\s+/g, ' ');
+        a.pack = { v: +m[1] + (['cake box', 'spindle', 'slim', 'jewel', 'wrap', 'obálk'].findIndex(function (b) { return box.indexOf(b) === 0; }) + 2) / 100, t: m[1] + ' ks' + (box ? ' ' + box : '') };
+      }
+      var line = seg.slice(1).filter(function (s) {
+        return !/^\d{4,6}$/.test(s) && !/[A-Z]{3}\d{5}/.test(s) && !/pack|\d+\s*(MB|GB|min|cm)\b|\d+x$|potisk|box|spindle|case|wrap|archiv|layer|^\d|balení|cena/i.test(s);
+      })[0];
+      if (line) a.line = { v: line.toLowerCase(), t: line };
+      return a;
+    }
+    var clean = n.replace(/\d+(?:[.,]\d+)?\s*MB\/s/gi, '');
+    if ((m = clean.match(/(\d+(?:[.,]\d+)?)\s*(TB|GB)\b/i))) { var c = parseFloat(m[1].replace(',', '.')) * (/TB/i.test(m[2]) ? 1000 : 1); a.cap = { v: c, t: vCapLabel(c) }; }
+    var col = seg.filter(vIsCol)[0];
+    if (col) a.col = { v: col.toLowerCase(), t: col.charAt(0).toUpperCase() + col.slice(1) };
+    if (kind === 'flash') {
+      if (/USB[\s-]?C\b/i.test(seg[1] || '')) a.iface = { v: 'usb-c', t: 'USB-C' };
+      else if ((m = n.match(/USB\s*(2\.0|3\.\d)/i))) a.iface = { v: m[1], t: 'USB ' + m[1] };
+    }
+    if (kind === 'karta' && /multipack/i.test(n)) a.line = { v: 'multipack', t: 'Multipack' };
+    return a;
+  }
+  var VROWS = [['fmt', 'Formát'], ['mat', 'Materiál'], ['per', 'Na arch'], ['mic', 'Tloušťka'], ['volt', 'Napětí'], ['cap', 'Kapacita'], ['wid', 'Šířka'], ['len', 'Délka'], ['ver', 'Verze'], ['watt', 'Výkon'], ['diam', 'Průměr'], ['core', 'Dutinka'], ['gram', 'Gramáž'], ['wind', 'Navinutí'], ['dim', 'Rozměr'], ['hgt', 'Výška'], ['inch', 'Velikost'], ['vol', 'Objem'], ['lay', 'Rozložení'], ['col', 'Barva'], ['brand', 'Značka'], ['iface', 'Rozhraní'], ['mhz', 'Frekvence'], ['surf', 'Povrch'], ['line', 'Provedení'], ['pack', 'Balení']];
+  function varianty(rel, h1, box, kind) {
+    var name = h1.textContent.replace(/\s+/g, ' ').trim();
+    var cur = { a: vAttrs(name, kind), current: true, href: null, stock: true };
+    var fn = function (n) { return vKind(n) === kind ? { a: vAttrs(n, kind) } : null; };
+    var items = relItems(rel, fn);
+    if (!items.length) return;
+    /* baterie a adaptéry k notebookům se nedoplňují – jiná varianta nemusí pasovat ke stejnému modelu */
+    if (kind !== 'nbat' && kind !== 'nadap') items = doplnPamet(items, kind, name, fn);
+    var all = [cur].concat(items), html = '';
+    VROWS.forEach(function (r) {
+      var k = r[0], vals = {};
+      all.forEach(function (it) { if (it.a[k]) vals[it.a[k].v] = it.a[k]; });
+      var keys = Object.keys(vals);
+      if (keys.length < 2 || !cur.a[k]) return;
+      var num = keys.every(function (x) { return !isNaN(parseFloat(x)); });
+      keys.sort(function (x, y) { return num ? parseFloat(x) - parseFloat(y) : abc(x, y); });
+      var chips = keys.map(function (v) {
+        if (String(cur.a[k].v) === v) return chip(cur.a[k].t, k === 'col' ? vSw(cur.a[k].v) : null, null, 'is-current', 'Zvolená varianta');
+        /* nejbližší varianta: stejná hodnota této vlastnosti, co nejméně rozdílů v ostatních, skladem dřív */
+        var best = null, bs = 1e9;
+        items.forEach(function (it) {
+          if (!it.a[k] || String(it.a[k].v) !== v) return;
+          var s = 0;
+          VROWS.forEach(function (o) { if (o[0] !== k && String((it.a[o[0]] || {}).v) !== String((cur.a[o[0]] || {}).v)) s += 10; });
+          if (!it.stock) s += 1;
+          if (s < bs) { bs = s; best = it; }
+        });
+        if (!best) return '';
+        return chip(vals[v].t, k === 'col' ? vSw(v) : null, best.href, best.stock ? '' : 'is-out', best.stock ? 'Skladem' : 'Momentálně není skladem');
+      }).join('');
+      html += '<div class="esp-colors-label">' + r[1] + ': <strong>' + cur.a[k].t + '</strong></div><div class="esp-colors-list">' + chips + '</div>';
+    });
+    if (!html) return;
+    insert(box, html);
+    rename(rel, 'Další varianty');
+  }
+
+  /* ---------- spuštění ---------- */
+  function init() {
+    watchDescriptions();
+    var rel = document.getElementById('detail-anchor-related');
+    var h1 = document.querySelector('#detail h1, h1.c716');
+    var box = document.querySelector('#detail .c754');
+    if (!rel || !h1 || !box || box.querySelector('.esp-colors')) return;
+    var n = h1.textContent;
+    if (/filament/i.test(n)) filament(rel, h1, box);
+    else if (/(originální|kompatibilní|repasovaný).*\b(toner|ink|inkoust|cartridge)\b/i.test(n)) toner(rel, h1, box);
+    else { var vk = vKind(n); if (vk) varianty(rel, h1, box, vk); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
