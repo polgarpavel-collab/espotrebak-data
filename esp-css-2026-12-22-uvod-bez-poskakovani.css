@@ -19,7 +19,7 @@ body.page-route-homepage{--rez-a:409px;--rez-v:396px;--rez-b:1074px}
 @keyframes esp-rezerva-konec{to{margin-bottom:24px}}
 
 /* horní lišta hned v jednom řádku (dřív se zúžila až skriptem a obsah povyskočil o 36 px) */
-body.page-route-homepage #article-menu li>a{padding:9px 10px!important;letter-spacing:.2px!important}
+body.page-route-homepage #article-menu li>a{padding:9px 14px!important;letter-spacing:.2px!important}
 
 /* banner: konečná velikost a vzhled karty ještě před skriptem */
 body.page-route-homepage #id-content-center>#id-main-slider{box-sizing:border-box;overflow:hidden;margin-top:0;margin-left:0!important;margin-right:auto!important;padding:12px;background:#fff;border-radius:20px;
@@ -40,6 +40,14 @@ body.page-route-homepage #esp-xmas{display:none!important}
 body.page-route-homepage .eh-prod:empty{display:grid!important;min-height:121px}
 body.page-route-homepage #esp-pravy .esp-trhak[hidden]{display:block!important;box-sizing:border-box;min-height:242px}
 @media (max-width:560px){body.page-route-homepage #esp-pravy .esp-trhak[hidden]{min-height:234px}}
+
+/* tablet a malý notebook (821–1289 px): karta Tipy je úzká, třetí produkt přetékal přes okraj → jen dva */
+body.page-route-homepage .eh-prod b{white-space:nowrap}
+@media (min-width:821px) and (max-width:1289px){
+  body.page-route-homepage .eh-prod{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.page-route-homepage .eh-prod a:nth-child(3){display:none}
+  body.page-route-homepage .eh-tipy .eh-b{font-size:14px;padding:10px 12px;white-space:nowrap}
+}
 
 /* široký monitor od 1500 px: rozložení se třemi sloupci hned, ne až po skriptu */
 @media (min-width:1500px){
