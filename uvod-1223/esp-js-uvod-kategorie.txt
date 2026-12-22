@@ -48,6 +48,7 @@
     var k = g.getAttribute('data-group'); pocet[k] = pocet[k] || 0;
     if (ok && pocet[k] < MAX) pocet[k]++; else g.classList.add('esp-ven');
   });
+  box.classList.add('esp-ok');   /* CSS do této chvíle ukazuje jen 6 Novinek */
   /* pojistka: kdyby šablona změnila označení skladu, nic neskrývat */
   if (!pocet.ico_act && !pocet.ico_new) { karty.forEach(function (g) { g.classList.remove('esp-ven'); }); return; }
   [].forEach.call(zal.children, function (li) {

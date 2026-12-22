@@ -3,8 +3,8 @@
    Web: espotrebak.cz (Eshop-rychle, šablona New York) · Datum: 23. 12. 2026
    Kam: Vlastní CSS, úplně na konec (za blok ÚVOD BEZ POSKAKOVÁNÍ). Patří k esp-js-uvod-kategorie.txt.
    --kat = místo pro dlaždice (výška + mezera), aby stránka při načítání neposkočila. */
-body.page-route-homepage{--kat:478px}
-@media (min-width:768px){body.page-route-homepage{--kat:466px}}
+body.page-route-homepage{--kat:482px}
+@media (min-width:768px){body.page-route-homepage{--kat:462px}}
 body.page-route-homepage #id-content-center>#id-main-slider{margin-bottom:calc(var(--rez-a) + var(--rez-v) + var(--rez-b) + var(--kat))}
 body.page-route-homepage #id-content-center:has(>#esp-tiles)>#id-main-slider{margin-bottom:var(--rez-a)}
 body.page-route-homepage #id-content-center:not(:has(>#esp-hero))>#esp-tiles{margin-bottom:calc(var(--rez-b) + var(--kat))}
@@ -38,6 +38,12 @@ body.page-route-homepage #id-main-slider :is(.swiper-button-prev,.swiper-button-
 
 /* výpis: skryté kusy a záložky, tlačítko pod výpisem */
 body.page-route-homepage :is(#id-home-product-box__content,#id-home-product-box__order-list)>.esp-ven{display:none!important}
+/* než doběhne skript: z otevřené záložky Novinky jen 6 kusů, ať se obsah pod výpisem neposune */
+body.page-route-homepage #id-home-product-box__content:not(.esp-ok)>:nth-child(n+7 of [data-group="ico_new"]){display:none!important}
+/* místo pro tlačítko pod výpisem a řádek ikon v kartách, které doplní skripty */
+body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:60px!important}
+@media (min-width:768px){body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:218px!important}}
+@media (min-width:1290px){body.page-route-homepage #id-home-product-box__content:not(.esp-ok){margin-bottom:166px!important}}
 #esp-vic{display:flex;justify-content:center;margin-top:20px}
 #esp-vic a{padding:12px 24px;border-radius:12px;background:#F99502;color:#2E1D0E!important;font-weight:800;text-decoration:none!important}
 #esp-vic a:hover{background:#E08700}
@@ -47,7 +53,7 @@ body.page-route-homepage :is(#id-news-box,.esp-above .esp-strip){display:none!im
 
 /* výpis na mobilu: dvě karty vedle sebe, bez volby počtu kusů */
 @media (max-width:767px){
-  body.page-route-homepage #id-home-product-box__content{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  body.page-route-homepage #id-home-product-box__content{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding:0!important}
   body.page-route-homepage #id-home-product-box__content>[data-group]{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important}
   body.page-route-homepage #id-home-product-box__content .product{box-sizing:border-box;width:100%!important;height:100%;margin:0!important;padding:8px!important}
   body.page-route-homepage #id-home-product-box__content .c309{height:132px!important;min-height:0!important}
