@@ -19,7 +19,9 @@
   function pis(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   function strana() { return Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1); }
-  function karty() { return [].slice.call(C.children).filter(function (e) { return e.hasAttribute('data-id'); }); }
+  /* filtr vymění celý výpis za nový prvek – proto ho pokaždé najít znovu */
+  function vypis() { C = document.getElementById('id-pagination__content') || C; return C; }
+  function karty() { return [].slice.call(vypis().children).filter(function (e) { return e.hasAttribute('data-id'); }); }
   function prvniId() { var k = karty()[0]; return k ? k.getAttribute('data-id') : ''; }
 
   var prvni = strana();    /* první strana, která je ve výpisu vidět */
@@ -43,7 +45,7 @@
   window.addEventListener('scroll', function () { clearTimeout(casovac); casovac = setTimeout(function () { uloz(); }, 350); }, { passive: true });
   document.addEventListener('click', function (e) {
     var k = e.target.closest && e.target.closest('[data-selector="product"]');
-    clearTimeout(casovac); uloz(k && C.contains(k) ? k : null);
+    clearTimeout(casovac); uloz(k && vypis().contains(k) ? k : null);
   }, true);
 
   /* šablona po kroku Zpět stránku načte celou znovu – nechat vzkaz, že jde o návrat, a dál už neukládat */
