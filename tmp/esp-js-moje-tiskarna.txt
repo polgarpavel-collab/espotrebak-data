@@ -1,0 +1,198 @@
+/* Účel: MOJE TISKÁRNA, KČ ZA STRÁNKU A ODPOČET DO ODESLÁNÍ (soubor pro zavaděč ESP_ZAVADEC)
+   Web: espotrebak.cz (Eshop-rychle, šablona New York)
+   Datum: 4. 12. 2026 – přesunuto z měřicího kódu 54be1c22 beze změny obsahu
+   22. 12. 2026 – štítek „Pasuje“ přesunut dolů k fotce (nahoře ho zakrývala Akce); automatické štítky: sleva v % a Doprava ZDARMA od 5 000 Kč bez DPH
+   Načítá: měřicí kód ESP_ZAVADEC (Patička). Úpravy dělej v tomto souboru a zvyš verzi V v zavaděči. */
+
+(function(){
+if(window.__espMyp)return;window.__espMyp=1;
+var LS='esp_myprinter_v1',FINDER='/najdi-nahradni-dil#toner';
+function q(s,r){return(r||document).querySelector(s)}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function path(h){try{var u=new URL(h,location.href);return u.pathname.replace(/\/+$/,'')||'/'}catch(e){return ''}}
+function my(){try{var m=JSON.parse(localStorage.getItem(LS)||'null');return m&&m.u&&m.u.length?m:null}catch(e){return null}}
+function fits(m,href){if(!m)return false;var p=path(href);return m.u.some(function(x){return path(x)===p})}
+/* ---------- Kc / stranku ---------- */
+function yieldOf(name){
+  /* 10. 12. 2026: Kč za stránku jen u náplní (toner, ink, cartridge, lahvička), ne u dílů (válce, fusery, pásy, odpadní nádobky). Rozhoduje začátek názvu před první čárkou. */
+  var hl=String(name).split(',')[0];
+  if(!/(^|[\s(])(toner|ink|inkoust[a-zá-ž]*|cartridge|bottle|lahvi[a-zá-ž]*|n[aá]pl[a-zá-ž]*)(?=[\s)-]|$)/i.test(hl)||/odpadn|waste|fuser|belt|drum|v[aá]le[cč]|maintenance|roller|transfer|developer|zap[eé]kac|p[aá]sk|ribbon|hlava|staple|se[sš][ií]va|sponk/i.test(hl))return 0;
+  if(/multipack|multi-pack|cmyk|sada|\d\s*[x×]\s|\d-?pack|rainbow/i.test(name))return 0;
+  var re=/(\d[\d\s.]{0,8}\d|\d)\s*(?:str\b|str\.|stran\b|stran|stránek|stránky)/gi,m,v={},n=0,val=0;
+  while((m=re.exec(name))){var x=parseInt(m[1].replace(/[\s.]/g,''),10);if(x>=50&&x<=300000&&!v[x]){v[x]=1;n++;val=x}}
+  return n===1?val:0;
+}
+function priceIn(root){
+  var els=qa('*',root);
+  for(var i=0;i<els.length;i++){var e=els[i];if(e.children.length>1)continue;var t=e.textContent.replace(/ /g,' ').trim();
+    if(/^\d[\d ]*\s*Kč$/.test(t)&&e.offsetParent!==null){return parseInt(t.replace(/[^\d]/g,''),10)}}
+  return 0;
+}
+function cz(n){var d=n<10?2:1;return n.toFixed(d).replace('.',',')}
+function nf(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function pppText(price,y,long){
+  if(!price||!y)return '';var v=price/y,s='≈ '+cz(v)+' Kč / '+(long?'stránku':'str.');
+  return s;
+}
+/* ---------- odpocet do odeslani ---------- */
+var HOL={'2026-01-01':1,'2026-04-03':1,'2026-04-06':1,'2026-05-01':1,'2026-05-08':1,'2026-07-05':1,'2026-07-06':1,'2026-09-28':1,'2026-10-28':1,'2026-11-17':1,'2026-12-24':1,'2026-12-25':1,'2026-12-26':1,
+'2027-01-01':1,'2027-03-26':1,'2027-03-29':1,'2027-05-01':1,'2027-05-08':1,'2027-07-05':1,'2027-07-06':1,'2027-09-28':1,'2027-10-28':1,'2027-11-17':1,'2027-12-24':1,'2027-12-25':1,'2027-12-26':1};
+var off=0;
+try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){var d=Date.parse(r.headers.get('Date')||'');if(d&&Math.abs(d-Date.now())<864e5)off=d-Date.now()}).catch(function(){})}catch(e){}
+function prague(){
+  var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(Date.now()+off)),o={};
+  f.forEach(function(p){o[p.type]=p.value});
+  return{y:+o.year,m:+o.month,d:+o.day,h:+o.hour,i:+o.minute,s:+o.second};
+}
+function key(dt){return dt.getUTCFullYear()+'-'+('0'+(dt.getUTCMonth()+1)).slice(-2)+'-'+('0'+dt.getUTCDate()).slice(-2)}
+function work(dt){var w=dt.getUTCDay();return w>0&&w<6&&!HOL[key(dt)]}
+var DN=['v neděli','v pondělí','v úterý','ve středu','ve čtvrtek','v pátek','v sobotu'];
+function shipHtml(){
+  var p=prague(),today=new Date(Date.UTC(p.y,p.m-1,p.d)),sec=p.h*3600+p.i*60+p.s,cut=16*3600;
+  if(work(today)&&sec<cut){
+    var r=cut-sec,h=Math.floor(r/3600),m=Math.ceil((r%3600)/60);if(m==60){h++;m=0}
+    var t=h>0?h+' h '+m+' min':m+' min';
+    return'Objednejte do 16:00 <b>(zbývá '+t+')</b> a odešleme ještě dnes';
+  }
+  var n=new Date(today.getTime()+864e5),k=1;while(!work(n)){n=new Date(n.getTime()+864e5);k++}
+  var when=k==1&&work(today)?'zítra':DN[n.getUTCDay()]+' '+n.getUTCDate()+'. '+(n.getUTCMonth()+1)+'.';
+  return'Objednejte teď, odešleme <b>'+when+'</b>';
+}
+function shipTick(){qa('.esp-ship').forEach(function(e){var h=shipHtml();if(e.__h!==h){e.__h=h;e.querySelector('.esp-ship-t').innerHTML=h}})}
+function shipEl(){var d=document.createElement('div');d.className='esp-ship';d.innerHTML='<span class="esp-ship-i"></span><span class="esp-ship-t"></span>';return d}
+/* ---------- CSS ---------- */
+var css='.esp-ppp{margin:2px 0 6px;font-size:13px;font-weight:600;color:var(--accent-ink,#8A5200)}.esp-ppp-d{font-weight:400;color:var(--muted,#7a6a4a)}.esp-ppp-c{font-size:12px;margin:0 0 4px}'
++'.esp-mp{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0;font-size:13px}.esp-mp-r{color:var(--muted,#7a6a4a)}.esp-mp-r a{color:inherit;text-decoration:underline}'
++'.esp-fit{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#EAF3D8;border:1px solid #BFD99A;color:#3F5A14;font-weight:700}'
++'.esp-fit-c{position:absolute;z-index:2;bottom:0;left:10px;max-width:calc(100% - 20px);box-sizing:border-box;padding:3px 10px;border-radius:8px;font-size:12px;line-height:1.3;white-space:nowrap;pointer-events:none}'
++'.esp-tag{display:inline-block;margin:0 0 5px;padding:3px 10px;border-radius:8px;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;color:#fff}.esp-tag.tag--sale{background:#D63A1E}.esp-tag.tag--free-shipping{background:#1F6F8B}'
++'.product[data-selector=product]{position:relative}'
++'.esp-ship{display:flex;width:fit-content;max-width:calc(100% - 36px);box-sizing:border-box;justify-content:center;text-align:center;align-items:center;gap:8px;margin:8px auto;padding:7px 16px;border-radius:var(--radius-inner,12px);background:#EAF3D8;border:1px solid #BFD99A;color:#3F5A14;font-size:13px;line-height:1.35}'
++'.esp-ship-i{flex:none;width:9px;height:9px;border-radius:50%;background:#5E8C1E}.esp-ppc{display:block;font-size:11px;font-weight:600;opacity:.85}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+/* ---------- automaticke stitky: sleva v % a doprava zdarma (22. 12. 2026) ---------- */
+var LIMIT=5000; /* doprava zdarma od této ceny bez DPH – při změně podmínek dopravy upravit i tady */
+function num(t){return parseInt(String(t||'').replace(/[^0-9]/g,''),10)||0}
+/* najde částku podle popisku (Cena před slevou, Ušetříte, bez DPH) */
+function byLabel(root,label){
+  var els=qa('*',root);
+  for(var i=0;i<els.length;i++){var e=els[i];if(e.closest('.product')&&!root.matches('.product'))continue;
+    var own='';for(var k=0;k<e.childNodes.length;k++)if(e.childNodes[k].nodeType===3)own+=e.childNodes[k].nodeValue;
+    if(own.trim().indexOf(label)===0){var v=num(own);if(!v)v=num(e.parentElement.textContent);return v}}
+  return 0;
+}
+/* vloží štítek do řady štítků šablony; Akci přepíše na konkrétní slevu, dopravu nezdvojí */
+function tags(ul,root,net){
+  if(!ul||ul.__espt)return;ul.__espt=1;
+  function add(cls,text,first){
+    var t=q('.'+cls,ul);
+    if(t){if(first)t.textContent=text;return}
+    var any=q('li',ul),li=document.createElement('li'),sp=document.createElement('span');
+    if(any)li.className=any.className;sp.className='esp-tag '+cls;sp.textContent=text;li.appendChild(sp);
+    ul.insertBefore(li,first?ul.firstChild:null);
+  }
+  var was=byLabel(root,'Cena před slevou'),save=byLabel(root,'Ušetříte'),pc=was&&save&&save<was?Math.round(save/was*100):0;
+  if(pc>=1)add('tag--sale','−'+pc+' %',true);
+  if(net>=LIMIT)add('tag--free-shipping','Doprava ZDARMA',false);
+}
+/* ---------- karty ve vypisu ---------- */
+function cards(){
+  var m=my();
+  qa('.product[data-selector="product"]').forEach(function(c){
+    if(c.__espm)return;var nm=q('[data-selector=name]',c);if(!nm)return;c.__espm=1;
+    var a=nm.getAttribute('href')||q('a[data-link=product]',c).getAttribute('href');
+    var pr=priceIn(c),y=yieldOf(nm.textContent),t=pppText(pr,y,0);
+    if(t){var pb=q('[class*=c316]',c)||nm.parentElement;var d=document.createElement('div');d.className='esp-ppp esp-ppp-c';d.textContent=t;pb.parentNode.insertBefore(d,pb.nextSibling)}
+    if(fits(m,a)){var b=document.createElement('span');b.className='esp-fit esp-fit-c';b.textContent=c.offsetWidth&&c.offsetWidth<200?'✓ Pasuje':'✓ Pasuje do tvé tiskárny';
+      /* patří k fotce dolů, nahoře jsou štítky šablony */
+      var im=q('a[data-link=product] img',c),ph=im?im.closest('a').parentElement:c;ph.style.position='relative';ph.appendChild(b)}
+    tags(q('ul',c.firstElementChild||c),c,parseFloat(c.getAttribute('data-price'))||0);
+  });
+}
+/* ---------- detail ---------- */
+function detail(){
+  var dt=q('.detail');var f=dt&&q('form[data-selector="product-buy-form"]',dt);if(!f||dt.__espm)return;dt.__espm=1;
+  var gal=q('[data-selector="detail-gallery"]',dt),gu=gal&&gal.previousElementSibling;
+  if(gu)tags(gu.matches('ul')?gu:q('ul',gu),f,byLabel(f,'bez DPH'));
+  var h1=q('h1',dt)||q('h1');var name=h1?h1.textContent.trim():document.title;
+  var pe=null,els=qa('*',dt);
+  for(var i=0;i<els.length;i++){var e=els[i];if(e.children.length>1)continue;var t=e.textContent.replace(/ /g,' ').trim();if(/^\d[\d ]*\s*Kč$/.test(t)&&e.offsetParent!==null){pe=e;break}}
+  var price=pe?parseInt(pe.textContent.replace(/[^\d]/g,''),10):0,y=yieldOf(name),t2=pppText(price,y,1);
+  if(t2&&pe){var blk=pe.parentElement;var d=document.createElement('div');d.className='esp-ppp';d.innerHTML=t2;blk.parentNode.insertBefore(d,blk.nextSibling)}
+  var m=my();
+  var bcT=((q('.c480')||{}).textContent||'');
+  var cons=/Tonery a cartridge/i.test(bcT);
+  if(m&&(cons||fits(m,location.pathname))){var row=document.createElement('div');row.className='esp-mp';
+    var ok=fits(m,location.pathname);
+    row.innerHTML='<span class="esp-mp-r">Moje tiskárna: <b>'+esc(m.n)+'</b> · <a href="'+FINDER+'">změnit</a> · <a href="#" class="esp-mp-del">zrušit</a></span>'+(ok?'<span class="esp-fit">✓ Pasuje do tvé tiskárny</span>':'');
+    f.parentNode.insertBefore(row,f);
+    var del=row.querySelector('.esp-mp-del');if(del)del.addEventListener('click',function(ev){ev.preventDefault();try{localStorage.removeItem(LS)}catch(x){}if(row.parentNode)row.parentNode.removeChild(row);qa('.esp-fit').forEach(function(b){if(b.parentNode)b.parentNode.removeChild(b)})});
+  }
+  var sk=null,sl=qa('.stock .in-stock',dt);for(var si=0;si<sl.length;si++){if(!sl[si].closest('.product,.swiper-slide')){sk=sl[si];break}}
+  if(sk){var s=sk.closest('.stock')||sk.parentElement;var e2=shipEl();s.parentNode.insertBefore(e2,s.nextSibling);shipTick()}
+  chips(dt);
+}
+/* ---------- Kc/str. u variant Provedeni ---------- */
+function chips(dt){
+  var n=0;
+  function mkchip(a){
+    var h=a.getAttribute('href'),k='esp_ppc_'+h,c=null;
+    try{c=JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){}
+    function put(v){if(v&&!a.__ppc){a.__ppc=1;var s=document.createElement('small');s.className='esp-ppc';s.textContent=v;a.appendChild(s)}}
+    if(c&&Date.now()-c.t<18e5){put(c.v);return}
+    fetch(h,{credentials:'same-origin'}).then(function(r){return r.text()}).then(function(tx){
+      var nm=((tx.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||'').replace(/<[^>]*>/g,''),pr=(tx.match(/"offers":\{[^}]*?"price":"(\d+(?:\.\d+)?)"/)||[])[1];
+      var y=yieldOf(nm),v=y&&pr?cz(parseFloat(pr)/y)+' Kč/str.':'';
+      try{sessionStorage.setItem(k,JSON.stringify({t:Date.now(),v:v}))}catch(e){}put(v);
+    }).catch(function(){});
+  }
+  function go(){
+    qa('.esp-colors-label',dt).forEach(function(lb){
+      if(!/Proveden/i.test(lb.textContent)||lb.__espc)return;
+      var ls=lb.nextElementSibling;if(!ls||!q('.esp-chip',ls))return;lb.__espc=1;
+      qa('a.esp-chip',ls).forEach(mkchip);
+      var sp=q('.esp-chip.is-current',ls),h=q('h1',dt),y=h?yieldOf(h.textContent):0,pe=q('.esp-ppp');
+      if(sp&&y){var pr=priceIn(dt);if(pr){var s=document.createElement('small');s.className='esp-ppc';s.textContent=cz(pr/y)+' Kč/str.';sp.appendChild(s)}}
+    });
+  }
+  go();var iv=setInterval(function(){go();if(++n>20)clearInterval(iv)},500);
+}
+/* ---------- kosik ---------- */
+function cart(){
+  if(!/e-basket/.test(location.pathname))return;
+  var btn=qa('button,a').filter(function(e){return /Pokračovat v objednávce/i.test(e.textContent)&&e.offsetParent!==null})[0];
+  if(!btn||btn.__espm)return;btn.__espm=1;
+  var ins=qa('.in-stock').length,lab=qa('*').filter(function(e){return e.children.length==0&&e.textContent.trim()==='Dostupnost'&&e.offsetParent!==null}).length;
+  if(!ins||ins!==lab)return;
+  var e=shipEl();var host=btn.parentElement;host.parentNode.insertBefore(e,host);shipTick();
+}
+/* ---------- start ---------- */
+function run(){cards();detail();cart()}
+run();setInterval(shipTick,30000);
+var tm;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,300)}).observe(document.body,{childList:true,subtree:true});
+})();
+
+;
+/* ESP_POPUP_NEDOSTUPNE (22. 11. 2026): upozornění v okně Přidáno do košíku u zboží, které není skladem */
+(function(){
+var last=null,poll=null;
+function mainOut(){var sl=document.querySelectorAll('#detail .c757.out-of-stock, .stock .out-of-stock');for(var i=0;i<sl.length;i++){if(!sl[i].closest('.product,.swiper-slide'))return sl[i]}return null}
+function mainIn(){var sl=document.querySelectorAll('#detail .c757.in-stock, .stock .in-stock');for(var i=0;i<sl.length;i++){if(!sl[i].closest('.product,.swiper-slide'))return sl[i]}return null}
+function note(src){var box=src&&src.closest?src.closest('.product,.swiper-slide'):null,o;
+ if(box){o=box.querySelector('.out-of-stock')}else{o=mainIn()?null:mainOut()}
+ var nm=box?box.querySelector('.c315,[class*=name] a,h2,h3'):document.querySelector('#detail h1,h1');
+ last={t:Date.now(),txt:o?o.textContent.trim():'',nm:nm?nm.textContent.trim().slice(0,25):''};
+ clearInterval(poll);var n=0;poll=setInterval(function(){n++;put();if(n>50)clearInterval(poll)},200)}
+function put(){var m=document.getElementById('basket-add-popup');if(!m||!m.classList.contains('show'))return false;
+ var old=m.querySelector('.esp-pop-out'),pn=m.querySelector('.c1448'),same=pn&&last&&last.nm&&pn.textContent.trim().slice(0,25)==last.nm;
+ if(!last||Date.now()-last.t>15000||!last.txt||!same){if(old)old.remove();return true}
+ if(old)return true;
+ var anchor=m.querySelector('.c377');if(!anchor)return true;
+ var d=document.createElement('div');d.className='esp-pop-out';
+ d.innerHTML='<span class="esp-pop-ic">&#9201;&#65038;</span><span><b>Tato položka není skladem – odešleme ji '+last.txt+'.</b> Zbytek objednávky počká, nebo se nám <a href="/kontakty">ozvěte</a>.</span>';
+ anchor.parentNode.insertBefore(d,anchor.nextSibling);return true}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button,input[type=submit],a.btn'):null;if(!b)return;var t=(b.textContent||b.value||'').toLowerCase();if(t.indexOf('košík')<0&&t.indexOf('koupit')<0)return;if(b.closest('#basket-add-popup'))return;note(b)},true);
+document.addEventListener('submit',function(e){var f=e.target;if(f&&f.matches&&f.matches('form[data-selector="product-buy-form"]'))note(f)},true);
+var st=document.createElement('style');st.textContent='#basket-add-popup .esp-pop-out{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:10px 14px;background:#FFD99A;color:#6B3500;border:1px solid #F2A33A;border-left:5px solid #F99502;border-radius:var(--radius-inner,12px);font-size:14px;line-height:1.45}#basket-add-popup .esp-pop-out b{font-weight:800}#basket-add-popup .esp-pop-out a{color:#6B3500;font-weight:800;text-decoration:underline}#basket-add-popup .esp-pop-ic{font-size:18px;line-height:1.2}';document.head.appendChild(st);
+})();
