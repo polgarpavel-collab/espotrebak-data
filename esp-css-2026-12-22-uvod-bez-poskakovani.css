@@ -14,7 +14,7 @@ body.page-route-homepage{--rez-a:409px;--rez-v:396px;--rez-b:1074px}
 @media (min-width:821px){body.page-route-homepage{--rez-a:155px}}
 @media (min-width:1000px){body.page-route-homepage{--rez-a:147px;--rez-v:372px;--rez-b:854px}}
 @media (min-width:1290px){body.page-route-homepage{--rez-a:70px;--rez-v:327px;--rez-b:796px}}
-@media (min-width:1500px){body.page-route-homepage{--rez-b:552px}}
+@media (min-width:1500px){body.page-route-homepage{--rez-b:595px}}
 @media (min-width:1524px){body.page-route-homepage{--rez-b:536px}}
 @keyframes esp-rezerva-konec{to{margin-bottom:24px}}
 
@@ -35,6 +35,8 @@ body.page-route-homepage #id-content-center:not(:has(>#esp-hero))>#esp-tiles{mar
 body.page-route-homepage #esp-xmas{display:none!important}
 
 /* karta Tipy a Trhák dne: místo pro produkty, než se načtou jejich ceny */
+body.page-route-homepage .eh-tipy .eh-p{min-height:41px}
+@media (min-width:821px) and (max-width:1289px){body.page-route-homepage .eh-tipy .eh-p{min-height:61px}}
 body.page-route-homepage .eh-prod:empty{display:grid!important;min-height:121px}
 body.page-route-homepage #esp-pravy .esp-trhak[hidden]{display:block!important;box-sizing:border-box;min-height:242px}
 @media (max-width:560px){body.page-route-homepage #esp-pravy .esp-trhak[hidden]{min-height:234px}}
