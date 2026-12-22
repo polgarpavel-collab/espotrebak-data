@@ -89,7 +89,7 @@ function tags(ul,root,net){
     var t=q('.'+cls,ul);
     if(t){if(first)t.textContent=text;return}
     var any=q('li',ul),li=document.createElement('li'),sp=document.createElement('span');
-    if(any)li.className=any.className;sp.className='esp-tag '+cls;sp.textContent=text;li.appendChild(sp);
+    if(any)li.className=any.className;li.style.cssText='list-style:none;margin:0;padding:0';sp.className='esp-tag '+cls;sp.textContent=text;li.appendChild(sp);
     ul.insertBefore(li,first?ul.firstChild:null);
   }
   var was=byLabel(root,'Cena před slevou'),save=byLabel(root,'Ušetříte'),pc=was&&save&&save<was?Math.round(save/was*100):0;
