@@ -194,7 +194,7 @@
     items = doplnPamet(items, 'filament', h1.textContent.trim(), fn);
     /* zvolená barva zůstává na svém místě v abecedě */
     items.push({ c: cur, ja: true, href: location.pathname });
-    items.sort(function (a, b) { return abc(a.c, b.c) || abc(cesta(a.href), cesta(b.href)); });
+    items.sort(function (a, b) { return a.c.localeCompare(b.c, 'en', { sensitivity: 'base', numeric: true }) || abc(cesta(a.href), cesta(b.href)); });
     var html = '<div class="esp-colors-label">Barva: <strong>' + cur + '</strong></div><div class="esp-colors-list">';
     items.forEach(function (it) {
       if (it.ja) { html += chip(cur, swatch(cur), null, 'is-current', 'Zvolená barva'); return; }
