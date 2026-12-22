@@ -89,7 +89,7 @@
   }
   /* ---------- vzorník barev a sbalení dlouhého výběru (22. 12. 2026) ---------- */
   var VZ_CSS = '.esp-colors .esp-vz{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 4px!important;margin-top:4px}'
-    + '.esp-colors .esp-vz .esp-chip{display:flex!important;flex-direction:column;align-items:center;gap:7px!important;padding:3px 0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;text-align:center;color:var(--esp-text,#5A4636)!important;overflow-wrap:anywhere;min-width:0}'
+    + '.esp-colors .esp-vz .esp-chip{display:flex!important;flex-direction:column;align-items:center;gap:7px!important;padding:3px 0!important;border:0!important;background:none!important;box-shadow:none!important;opacity:1!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;text-align:center;color:var(--esp-text,#5A4636)!important;white-space:normal!important;overflow-wrap:break-word;min-width:0}'
     + '.esp-colors .esp-vz .esp-dot{position:relative;display:grid!important;place-items:center;flex:none;width:38px!important;height:38px!important;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(46,29,14,.2)!important;transition:transform .15s}'
     + '.esp-colors .esp-vz .esp-dot:not([style]):not(.esp-dot--clear){background:repeating-linear-gradient(45deg,#EBDDBF 0 5px,#FFF7E6 5px 10px)}'
     + '.esp-colors .esp-vz a.esp-chip:hover .esp-dot{transform:scale(1.08)}'
@@ -122,6 +122,8 @@
       /* vzorník: nejvýš 2 řady (na širokém okně 1 řada od 7 vzorků), textové volby nejvýš 10 */
       var sl = Math.max(3, Math.floor(((l.clientWidth || 300) + 4) / 72)), max = barvy ? (sl >= 7 ? sl : sl * 2) : 10;
       if (ch.length <= max + 2) return;
+      /* zvolená barva mimo první řady se ukáže na posledním místě */
+      if (ch.findIndex(function (c) { return c.classList.contains('is-current'); }) >= max) max--;
       var ja = cesta(location.href), cesty = ch.map(function (c) { return c.href ? cesta(c.href) : ja; });
       var rozb = false;
       try { rozb = JSON.parse(sessionStorage.getItem(ROZBAL) || '[]').indexOf(ja) !== -1; } catch (e) {}
@@ -148,7 +150,7 @@
     [/^mix barev$/, 'conic-gradient(#1E1E1E 0 20%,#F28A1E 0 40%,#22356F 0 60%,#7AC943 0 80%,#fff 0)'],
     [/transparent red/, 'rgba(217,58,43,.5)'], [/transparent yellow/, 'rgba(246,208,47,.55)'], [/transparent black/, 'rgba(30,30,30,.5)'], [/yellow-green/, '#B5D334'],
     [/navy|dark blue/, '#22356F'], [/pacific/, '#2563B0'], [/sky|celestial/, '#6DB7E8'], [/carr?ibb?ean|smurf/, '#2B8FD0'], [/lagoon/, '#1FA3B8'],
-    [/anthracite|dark gr[ea]y|iron gr[ea]y/, '#4A4E52'], [/light gr[ea]y/, '#B9BDC2'],
+    [/anthracite|iron gr[ea]y/, '#3F4347'], [/dark gr[ea]y/, '#6A6E73'], [/light gr[ea]y/, '#B9BDC2'],
     [/(fluo|neon)\w* green/, '#4FE03A'], [/(fluo|neon)\w* yellow/, '#E4F01E'], [/(fluo|neon)\w* orange/, '#FF6A13'],
     [/forest|bottle|dark green/, '#1F6B3A'], [/lime/, '#8CC63F'], [/mint/, '#8FDCC0'],
     [/bloody|dark red|ruby|dragon/, '#A3182A'], [/lavender/, '#A08BD0'], [/coral/, '#FF7A5C'], [/bronze/, '#9C6B30'], [/copper/, '#B8643A'],
