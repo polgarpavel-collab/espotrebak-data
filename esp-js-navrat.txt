@@ -1,0 +1,112 @@
+/* Účel: NÁVRAT NA STEJNÉ MÍSTO – po tlačítku Zpět ukáže výpis tak, jak ho zákazník opustil
+         (všechny strany načtené přes „Načíst další produkty“ a stejný produkt na obrazovce)
+   Web: espotrebak.cz (Eshop-rychle, šablona New York)
+   Datum: 22. 12. 2026
+   Načítá: měřicí kód ESP_ZAVADEC (Patička), položka ['navrat', 1]. Po změně souboru zvyš verzi V v zavaděči.
+   Jak to funguje: adresa ?page=3 vrátí ze serveru jen třetí stranu. Skript si proto ke každému kroku
+   historie uloží první načtenou stranu a produkt na obrazovce. Po návratu chybějící strany dočte a posune se.
+   Bez zpětných lomítek. Funguje jen tam, kde je výpis produktů (#id-pagination__content). */
+(function () {
+  'use strict';
+  var C = document.getElementById('id-pagination__content');
+  if (!C || !window.fetch || !history.replaceState || window.ESP_NAVRAT) return;
+  window.ESP_NAVRAT = 1;
+
+  var MAX = 8;             /* nejvíc stran, které se po návratu dočtou */
+  var KLIC = 'esp_navrat'; /* sessionStorage: krátká zpráva pro znovunačtení po kroku Zpět */
+
+  function strana() { return Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1); }
+  function karty() { return [].slice.call(C.children).filter(function (e) { return e.hasAttribute('data-id'); }); }
+  function prvniId() { var k = karty()[0]; return k ? k.getAttribute('data-id') : ''; }
+
+  var prvni = strana();    /* první strana, která je ve výpisu vidět */
+  var znam = prvniId();    /* podle prvního produktu poznáme, jestli se výpis jen prodloužil, nebo vyměnil */
+
+  /* ---------- 1) průběžné ukládání k aktuálnímu kroku historie ---------- */
+  function uloz(karta) {
+    if (obnovuji) return;
+    var id = prvniId();
+    if (id !== znam) { prvni = strana(); znam = id; }
+    if (!karta) {          /* bez kliknutí: produkt nejblíž hornímu okraji obrazovky */
+      var k = karty();
+      for (var i = 0; i < k.length; i++) { if (k[i].getBoundingClientRect().bottom > 120) { karta = k[i]; break; } }
+      if (karta && karta.getBoundingClientRect().top > window.innerHeight) karta = null;   /* zákazník je nad výpisem */
+    }
+    var s = {}, st = history.state;
+    if (st && typeof st === 'object') for (var x in st) s[x] = st[x];
+    s.esp = { p: prvni, y: Math.round(window.pageYOffset), id: karta ? karta.getAttribute('data-id') : '', t: karta ? Math.round(karta.getBoundingClientRect().top) : 0 };
+    try { history.replaceState(s, ''); } catch (e) {}
+  }
+  var casovac;
+  window.addEventListener('scroll', function () { clearTimeout(casovac); casovac = setTimeout(function () { uloz(); }, 350); }, { passive: true });
+  document.addEventListener('click', function (e) {
+    var k = e.target.closest && e.target.closest('[data-selector="product"]');
+    clearTimeout(casovac); uloz(k && C.contains(k) ? k : null);
+  }, true);
+
+  /* šablona po kroku Zpět stránku načte celou znovu – předat jí uložené místo */
+  window.addEventListener('popstate', function (e) {
+    clearTimeout(casovac);
+    if (e.state && e.state.esp) try { sessionStorage.setItem(KLIC, JSON.stringify({ u: location.href, c: Date.now(), s: e.state.esp })); } catch (x) {}
+  }, true);
+
+  /* ---------- 2) obnovení po návratu ---------- */
+  var obnovuji = false, zasah = false;
+  function najdiStav() {
+    var z = null;
+    try { z = JSON.parse(sessionStorage.getItem(KLIC)); sessionStorage.removeItem(KLIC); } catch (e) {}
+    if (z && z.u === location.href && Date.now() - z.c < 15000) return z.s;
+    var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (n && n.type !== 'navigate' && history.state && history.state.esp) return history.state.esp;
+    return null;
+  }
+  function posun(s) {
+    if (zasah) return;
+    var k = s.id && karty().filter(function (e) { return e.getAttribute('data-id') === s.id; })[0];
+    var y = k ? k.getBoundingClientRect().top + window.pageYOffset - s.t : s.y;
+    if (Math.abs(y - window.pageYOffset) > 3) window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  function nactiStranu(n) {
+    var u = new URL(location.href);
+    if (n > 1) u.searchParams.set('page', n); else u.searchParams['delete']('page');
+    return fetch(u.href, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+      return [].slice.call(new DOMParser().parseFromString(t, 'text/html').querySelectorAll('#id-pagination__content > [data-id]'));
+    });
+  }
+
+  var s = najdiStav();
+  if (!s) return;
+  var akt = strana(), od = Math.max(s.p || akt, akt - MAX + 1), ceka = [];
+  for (var n = od; n < akt; n++) ceka.push(nactiStranu(n));
+  obnovuji = true;
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  /* jakmile zákazník sám posune stránku, skript už mu do toho nesahá */
+  ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (u) { window.addEventListener(u, function () { zasah = true; }, { passive: true, once: true }); });
+
+  function hotovo() {
+    C.style.visibility = ''; C.style.minHeight = '';
+    posun(s);
+    [150, 500, 1200].forEach(function (ms) { setTimeout(function () { posun(s); }, ms); });
+    setTimeout(function () { obnovuji = false; try { history.scrollRestoration = 'auto'; } catch (e) {} uloz(); }, 1300);
+  }
+  if (!ceka.length) { hotovo(); return; }
+
+  /* než strany dorazí (běžně do půl vteřiny), výpis se neukazuje, aby nepoblikl jiný produkt */
+  C.style.minHeight = (C.offsetHeight * (akt - od + 1)) + 'px'; C.style.visibility = 'hidden';
+  window.scrollTo({ top: s.y, behavior: 'instant' });
+  var konec = false;
+  var pojistka = setTimeout(function () { if (!konec) { konec = true; hotovo(); } }, 5000);
+  Promise.all(ceka).then(function (strany) {
+    if (konec) return;
+    konec = true; clearTimeout(pojistka);
+    var mam = {}, f = document.createDocumentFragment();
+    karty().forEach(function (e) { mam[e.getAttribute('data-id')] = 1; });
+    strany.forEach(function (p) { p.forEach(function (e) {
+      var id = e.getAttribute('data-id');
+      if (!mam[id]) { mam[id] = 1; f.appendChild(document.importNode(e, true)); }
+    }); });
+    C.insertBefore(f, C.firstChild);
+    prvni = od; znam = prvniId();
+    hotovo();
+  }).catch(function () { if (!konec) { konec = true; clearTimeout(pojistka); hotovo(); } });
+})();
