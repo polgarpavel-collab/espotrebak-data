@@ -1,7 +1,7 @@
 {
- "datum": "2026-12-22",
+ "datum": "2026-12-23",
  "odebrano": [
-  "Kyocera originální toner TK160, black, 2500str."
+  "Samsung originální toner CLT-M4072S, magenta, 1000str."
  ],
  "pridano": [],
  "nesparovano": [
@@ -2908,38 +2908,6 @@
    ]
   },
   {
-   "n": "Triumph Adler originální toner 1T02R40TA0, CK-5510K, black, 15000str.",
-   "u": "/triumph-adler-originalni-toner-1t02r40ta0-ck-5510k-black-15000str",
-   "kody": [
-    "1T02R40TA0",
-    "CK5510K"
-   ]
-  },
-  {
-   "n": "Triumph Adler originální toner 1T02R4CTA0, CK-5510C, cyan, 7000str.",
-   "u": "/triumph-adler-originalni-toner-1t02r4cta0-ck-5510c-cyan-7000str",
-   "kody": [
-    "1T02R4CTA0",
-    "CK5510C"
-   ]
-  },
-  {
-   "n": "Triumph Adler originální toner 1T02R4BTA0, CK-5510M, magenta, 7000str.",
-   "u": "/triumph-adler-originalni-toner-1t02r4bta0-ck-5510m-magenta-7000str",
-   "kody": [
-    "1T02R4BTA0",
-    "CK5510M"
-   ]
-  },
-  {
-   "n": "Triumph Adler originální toner 1T02R4ATA0, CK-5510Y, yellow, 7000str.",
-   "u": "/triumph-adler-originalni-toner-1t02r4ata0-ck-5510y-yellow-7000str",
-   "kody": [
-    "1T02R4ATA0",
-    "CK5510Y"
-   ]
-  },
-  {
    "n": "Triumph Adler originální toner 1T02R50TA0, CK-5511K, black, 18000str.",
    "u": "/triumph-adler-originalni-toner-1t02r50ta0-ck-5511k-black-18000str",
    "kody": [
@@ -3005,33 +2973,6 @@
    "kody": [
     "1T02NK0TA0",
     "CK7514"
-   ]
-  },
-  {
-   "n": "Triumph Adler originální toner 1T02L7CTA1,1T02L7CTA0, CK-8511C, cyan, 12000str.",
-   "u": "/triumph-adler-originalni-toner-1t02l7cta1-1t02l7cta0-ck-8511c-cyan-12000str",
-   "kody": [
-    "1T02L7CTA0",
-    "1T02L7CTA1",
-    "CK8511C"
-   ]
-  },
-  {
-   "n": "Triumph Adler originální toner 1T02L7BTA1,1T02L7BTA0, CK-8511M, magenta, 12000str.",
-   "u": "/triumph-adler-originalni-toner-1t02l7bta1-1t02l7bta0-ck-8511m-magenta-12000str",
-   "kody": [
-    "1T02L7BTA0",
-    "1T02L7BTA1",
-    "CK8511M"
-   ]
-  },
-  {
-   "n": "Triumph Adler originální toner 1T02L7ATA1,1T02L7ATA0, CK-8511Y, yellow, 12000str.",
-   "u": "/triumph-adler-originalni-toner-1t02l7ata1-1t02l7ata0-ck-8511y-yellow-12000str",
-   "kody": [
-    "1T02L7ATA0",
-    "1T02L7ATA1",
-    "CK8511Y"
    ]
   },
   {
@@ -3543,27 +3484,6 @@
    ]
   },
   {
-   "n": "Toshiba originální toner T305PCR, cyan, 3000str., 900g",
-   "u": "/toshiba-originalni-toner-t305pcr-cyan-3000str-900g",
-   "kody": [
-    "T305PCR"
-   ]
-  },
-  {
-   "n": "Toshiba originální toner T305PMR, magenta, 3000str., 900g",
-   "u": "/toshiba-originalni-toner-t305pmr-magenta-3000str-900g",
-   "kody": [
-    "T305PMR"
-   ]
-  },
-  {
-   "n": "Toshiba originální toner T305PYR, yellow, 3000str., 900g",
-   "u": "/toshiba-originalni-toner-t305pyr-yellow-3000str-900g",
-   "kody": [
-    "T305PYR"
-   ]
-  },
-  {
    "n": "Toshiba originální toner T3520, 6AJ00000037, black, 21000str.",
    "u": "/toshiba-originalni-toner-t3520-6aj00000037-black-21000str",
    "kody": [
@@ -3746,39 +3666,6 @@
    "kody": [
     "6AJ00000165",
     "TFC210EM"
-   ]
-  },
-  {
-   "n": "Katun Performance kompatibilní toner s Toshiba TFC25EK, 6AJ00000075, 6AJ00000200, black, 34200str.",
-   "u": "/katun-performance-kompatibilni-toner-s-toshiba-tfc25ek-6aj00000075-6aj00000200-black-34200str",
-   "kody": [
-    "6AJ00000075",
-    "6AJ00000200",
-    "TFC25EK"
-   ]
-  },
-  {
-   "n": "Katun Performance kompatibilní toner s Toshiba TFC25EC, 6AJ00000072, cyan, 26800str.",
-   "u": "/katun-performance-kompatibilni-toner-s-toshiba-tfc25ec-6aj00000072-cyan-26800str",
-   "kody": [
-    "6AJ00000072",
-    "TFC25EC"
-   ]
-  },
-  {
-   "n": "Toshiba originální toner TFC25EY, 6AJ00000081, yellow, 26800str.",
-   "u": "/toshiba-originalni-toner-tfc25ey-6aj00000081-yellow-26800str",
-   "kody": [
-    "6AJ00000081",
-    "TFC25EY"
-   ]
-  },
-  {
-   "n": "Katun Performance kompatibilní toner s Toshiba TFC25EY, 6AJ00000081, yellow, 26800str.",
-   "u": "/katun-performance-kompatibilni-toner-s-toshiba-tfc25ey-6aj00000081-yellow-26800str",
-   "kody": [
-    "6AJ00000081",
-    "TFC25EY"
    ]
   },
   {
@@ -4075,42 +3962,6 @@
    ]
   },
   {
-   "n": "Toshiba originální toner T-FC50EK, 6AJ00000114, 6AJ00000224, black, 38400str.",
-   "u": "/toshiba-originalni-toner-t-fc50ek-6aj00000114-6aj00000224-black-38400str",
-   "kody": [
-    "6AJ00000114",
-    "6AJ00000224",
-    "TFC50EK"
-   ]
-  },
-  {
-   "n": "Toshiba originální toner T-FC50EC, 6AJ00000113, 6AJ00000227, cyan, 33600str.",
-   "u": "/toshiba-originalni-toner-t-fc50ec-6aj00000113-6aj00000227-cyan-33600str",
-   "kody": [
-    "6AJ00000113",
-    "6AJ00000227",
-    "TFC50EC"
-   ]
-  },
-  {
-   "n": "Toshiba originální toner T-FC50EM, 6AJ00000112, 6AJ00000226, magenta, 33600str.",
-   "u": "/toshiba-originalni-toner-t-fc50em-6aj00000112-6aj00000226-magenta-33600str",
-   "kody": [
-    "6AJ00000112",
-    "6AJ00000226",
-    "TFC50EM"
-   ]
-  },
-  {
-   "n": "Toshiba originální toner T-FC50EY, 6AJ00000111, 6AJ00000225, yellow, 33600str.",
-   "u": "/toshiba-originalni-toner-t-fc50ey-6aj00000111-6aj00000225-yellow-33600str",
-   "kody": [
-    "6AJ00000111",
-    "6AJ00000225",
-    "TFC50EY"
-   ]
-  },
-  {
    "n": "Toshiba originální toner TFC556EK, 6AK00000354, 6AK00000425, black",
    "u": "/toshiba-originalni-toner-tfc556ek-6ak00000354-6ak00000425-black",
    "kody": [
@@ -4370,22 +4221,6 @@
    "kody": []
   },
   {
-   "n": "Utax originální toner 1T02R40UT0, CK5510K, black, 20000str.",
-   "u": "/utax-originalni-toner-1t02r40ut0-ck5510k-black-20000str",
-   "kody": [
-    "1T02R40UT0",
-    "CK5510K"
-   ]
-  },
-  {
-   "n": "Utax originální toner 1T02R4CUT0, CK-5510C, cyan, 12000str.",
-   "u": "/utax-originalni-toner-1t02r4cut0-ck-5510c-cyan-12000str",
-   "kody": [
-    "1T02R4CUT0",
-    "CK5510C"
-   ]
-  },
-  {
    "n": "Utax originální toner 1T02R50UT0, CK-5511K, black, 18000str.",
    "u": "/utax-originalni-toner-1t02r50ut0-ck-5511k-black-18000str",
    "kody": [
@@ -4406,38 +4241,6 @@
    "kody": [
     "1T02V70UT0",
     "CK7512"
-   ]
-  },
-  {
-   "n": "Utax originální toner 1T02L70UT0, CK-8511K, black, 20000str.",
-   "u": "/utax-originalni-toner-1t02l70ut0-ck-8511k-black-20000str",
-   "kody": [
-    "1T02L70UT0",
-    "CK8511K"
-   ]
-  },
-  {
-   "n": "Utax originální toner 1T02L7CUT0, CK-8511C, cyan, 12000str.",
-   "u": "/utax-originalni-toner-1t02l7cut0-ck-8511c-cyan-12000str",
-   "kody": [
-    "1T02L7CUT0",
-    "CK8511C"
-   ]
-  },
-  {
-   "n": "Utax originální toner 1T02L7BUT0, CK-8511M, magenta, 12000str.",
-   "u": "/utax-originalni-toner-1t02l7but0-ck-8511m-magenta-12000str",
-   "kody": [
-    "1T02L7BUT0",
-    "CK8511M"
-   ]
-  },
-  {
-   "n": "Utax originální toner 1T02L7AUT0, CK-8511Y, yellow, 12000str.",
-   "u": "/utax-originalni-toner-1t02l7aut0-ck-8511y-yellow-12000str",
-   "kody": [
-    "1T02L7AUT0",
-    "CK8511Y"
    ]
   },
   {
@@ -4470,22 +4273,6 @@
    "kody": [
     "1T02RMAUT0",
     "CK8513"
-   ]
-  },
-  {
-   "n": "Utax originální toner CK-8530B, 1T02YP0UT0, black, 12000str.",
-   "u": "/utax-originalni-toner-ck-8530b-1t02yp0ut0-black-12000str",
-   "kody": [
-    "1T02YP0UT0",
-    "CK8530B"
-   ]
-  },
-  {
-   "n": "Utax originální toner CK-8530C, 1T02YPCUT0, cyan, 12000str.",
-   "u": "/utax-originalni-toner-ck-8530c-1t02ypcut0-cyan-12000str",
-   "kody": [
-    "1T02YPCUT0",
-    "CK8530C"
    ]
   },
   {
@@ -6724,13 +6511,6 @@
    ]
   },
   {
-   "n": "IBM originální toner 75P4303, black, 21000str., return",
-   "u": "/ibm-originalni-toner-75p4303-black-21000str-return",
-   "kody": [
-    "75P4303"
-   ]
-  },
-  {
    "n": "HP originální ink 4S6X5PE, HP 938, cyan, 800str.",
    "u": "/hp-originalni-ink-4s6x5pe-hp-938-cyan-800str2",
    "kody": [
@@ -6760,14 +6540,6 @@
    "kody": [
     "4S6X8PE",
     "HP938"
-   ]
-  },
-  {
-   "n": "Utax originální toner CK-8520K, 1T02P30UT0, black, 12000str.",
-   "u": "/utax-originalni-toner-ck-8520k-1t02p30ut0-black-12000str",
-   "kody": [
-    "1T02P30UT0",
-    "CK8520K"
    ]
   },
   {
@@ -6859,38 +6631,6 @@
    ]
   },
   {
-   "n": "Katun Performance kompatibilní toner s Toshiba TFC25EM, 6AJ00000078, magenta, 26800str.",
-   "u": "/katun-performance-kompatibilni-toner-s-toshiba-tfc25em-6aj00000078-magenta-26800str2",
-   "kody": [
-    "6AJ00000078",
-    "TFC25EM"
-   ]
-  },
-  {
-   "n": "Kyocera originální toner TK5450C, 1T0C0DCNL0, cyan, 3200str.",
-   "u": "/kyocera-originalni-toner-tk5450c-1t0c0dcnl0-cyan-3200str",
-   "kody": [
-    "1T0C0DCNL0",
-    "TK5450C"
-   ]
-  },
-  {
-   "n": "Kyocera originální toner TK5450M, 1T0C0DBNL0, magenta, 3200str.",
-   "u": "/kyocera-originalni-toner-tk5450m-1t0c0dbnl0-magenta-3200str",
-   "kody": [
-    "1T0C0DBNL0",
-    "TK5450M"
-   ]
-  },
-  {
-   "n": "Kyocera originální toner TK5450Y, 1T0C0DANL0, yellow, 3200str.",
-   "u": "/kyocera-originalni-toner-tk5450y-1t0c0danl0-yellow-3200str",
-   "kody": [
-    "1T0C0DANL0",
-    "TK5450Y"
-   ]
-  },
-  {
    "n": "Utax originální toner 1T0C2M0UT0, CK-8540, black, 25.000str.",
    "u": "/utax-originalni-toner-1t0c2m0ut0-ck-8540-black-25-000str",
    "kody": [
@@ -6926,20 +6666,20 @@
  "tiskarny_preznaceny": [],
  "tiskarny_slouceno": 0,
  "doplnek": {
-  "tiskaren_novych": 0,
+  "tiskaren_novych": 32,
   "tiskaren_rozsirenych": 0,
-  "produktu_novych": 0
+  "produktu_novych": 32
  },
  "nesparovano_nove": [],
  "nesparovano_dle_znacky": {
   "Epson": 140,
-  "Toshiba": 105,
-  "Kyocera": 93,
+  "Toshiba": 93,
   "HP": 92,
-  "Utax": 84,
+  "Kyocera": 90,
   "Canon": 79,
-  "Triumph": 79,
   "Lexmark": 77,
+  "Utax": 75,
+  "Triumph": 72,
   "Xerox": 39,
   "Ricoh": 26,
   "Brother": 26,
@@ -6953,25 +6693,24 @@
   "Kompatibilní": 3,
   "Triumph-Adler": 3,
   "OKI": 2,
-  "Tally": 1,
-  "IBM": 1
+  "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-22",
-  "produktu": 4232,
-  "sad": 1419,
-  "tiskaren": 6996,
+  "datum": "2026-12-23",
+  "produktu": 4263,
+  "sad": 1429,
+  "tiskaren": 7015,
   "odebrano": 1,
   "pridano": 0,
-  "nesparovano": 922,
+  "nesparovano": 890,
   "nesparovano_nove": 0,
   "tiskarny_preznaceny": 0,
   "tiskarny_slouceno": 0,
-  "velikost_kb": 1178,
+  "velikost_kb": 1185,
   "doplnek": {
-   "tiskaren_novych": 0,
+   "tiskaren_novych": 32,
    "tiskaren_rozsirenych": 0,
-   "produktu_novych": 0
+   "produktu_novych": 32
   }
  }
 }
