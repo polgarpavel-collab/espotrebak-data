@@ -1,7 +1,7 @@
 {
- "datum": "2026-12-23",
+ "datum": "2026-12-24",
  "odebrano": [
-  "Samsung originální toner CLT-M4072S, magenta, 1000str."
+  "G&G kompatibilní ink s CH563EE, HP 301XL, NH-RC563BK, black, 18ml, ml"
  ],
  "pridano": [],
  "nesparovano": [
@@ -6666,9 +6666,9 @@
  "tiskarny_preznaceny": [],
  "tiskarny_slouceno": 0,
  "doplnek": {
-  "tiskaren_novych": 32,
+  "tiskaren_novych": 0,
   "tiskaren_rozsirenych": 0,
-  "produktu_novych": 32
+  "produktu_novych": 0
  },
  "nesparovano_nove": [],
  "nesparovano_dle_znacky": {
@@ -6696,8 +6696,8 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-23",
-  "produktu": 4263,
+  "datum": "2026-12-24",
+  "produktu": 4262,
   "sad": 1429,
   "tiskaren": 7015,
   "odebrano": 1,
@@ -6708,9 +6708,9 @@
   "tiskarny_slouceno": 0,
   "velikost_kb": 1185,
   "doplnek": {
-   "tiskaren_novych": 32,
+   "tiskaren_novych": 0,
    "tiskaren_rozsirenych": 0,
-   "produktu_novych": 32
+   "produktu_novych": 0
   }
  }
 }
