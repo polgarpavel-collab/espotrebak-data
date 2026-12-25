@@ -1,8 +1,6 @@
 {
- "datum": "2026-12-24",
- "odebrano": [
-  "G&G kompatibilní ink s CH563EE, HP 301XL, NH-RC563BK, black, 18ml, ml"
- ],
+ "datum": "2026-12-25",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -6696,11 +6694,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-24",
+  "datum": "2026-12-25",
   "produktu": 4262,
   "sad": 1429,
   "tiskaren": 7015,
-  "odebrano": 1,
+  "odebrano": 0,
   "pridano": 0,
   "nesparovano": 890,
   "nesparovano_nove": 0,
