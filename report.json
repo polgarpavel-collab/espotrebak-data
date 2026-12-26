@@ -1,6 +1,9 @@
 {
- "datum": "2026-12-25",
- "odebrano": [],
+ "datum": "2026-12-26",
+ "odebrano": [
+  "Canon originální toner C-EXV19 BK, 3229B002, clear, 31500str.",
+  "Canon originální ink PFI-103 GY, 2213B001, grey, 130ml"
+ ],
  "pridano": [],
  "nesparovano": [
   {
@@ -6694,11 +6697,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-25",
-  "produktu": 4262,
+  "datum": "2026-12-26",
+  "produktu": 4260,
   "sad": 1429,
   "tiskaren": 7015,
-  "odebrano": 0,
+  "odebrano": 2,
   "pridano": 0,
   "nesparovano": 890,
   "nesparovano_nove": 0,
