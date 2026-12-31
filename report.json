@@ -1,10 +1,6 @@
 {
- "datum": "2026-12-30",
- "odebrano": [
-  "UPrint kompatibilní ink s C13T27124010, 27XL, cyan, 1100str., 13ml",
-  "UPrint kompatibilní ink s C13T27134010, 27XL, E-27XLM, magenta, 1100str., 13ml",
-  "UPrint kompatibilní ink s C13T27144010, 27XL, E-27XLY, yellow, 1100str., 13ml"
- ],
+ "datum": "2026-12-31",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -6698,11 +6694,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2026-12-30",
+  "datum": "2026-12-31",
   "produktu": 4257,
   "sad": 1429,
   "tiskaren": 7015,
-  "odebrano": 3,
+  "odebrano": 0,
   "pridano": 0,
   "nesparovano": 890,
   "nesparovano_nove": 0,
