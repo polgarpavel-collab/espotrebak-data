@@ -1,9 +1,6 @@
 {
- "datum": "2027-01-01",
- "odebrano": [
-  "G&G kompatibilní ink s 3JA30AE, NH-R00963XBK(P), black, 2000str.",
-  "G&G kompatibilní ink s C13T02H24010, NP-E-0202XLC, cyan"
- ],
+ "datum": "2027-01-02",
+ "odebrano": [],
  "pridano": [],
  "nesparovano": [
   {
@@ -6697,11 +6694,11 @@
   "Tally": 1
  },
  "souhrn": {
-  "datum": "2027-01-01",
+  "datum": "2027-01-02",
   "produktu": 4255,
   "sad": 1429,
   "tiskaren": 7015,
-  "odebrano": 2,
+  "odebrano": 0,
   "pridano": 0,
   "nesparovano": 890,
   "nesparovano_nove": 0,
